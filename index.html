@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auto-Indent · AI grocery ordering for site kitchens</title>
+  <meta name="description" content="Case study: an AI-assisted grocery ordering tool that drafts the daily indent for contract-catering kitchens and maps it to B2B supplier SKUs. Built on synthetic data from a Sodexo India procurement pilot.">
+  <meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)" id="tc-light">
+  <meta name="theme-color" content="#0E1511" media="(prefers-color-scheme: dark)" id="tc-dark">
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232E6B45'/%3E%3Cpath d='M10 20c0-6 5-10 12-10 0 7-4 12-10 12' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M9 23l7-7' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    document.documentElement.classList.remove("no-js");
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-head" id="top">
+  <div class="wrap head-row">
+    <a class="brand" href="#top" translate="no"><span class="brand-mark"><svg width="16" height="16" aria-hidden="true"><use href="#i-leaf"/></svg></span>Auto-Indent</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#how">How It Works</a>
+      <a href="#math">The Math</a>
+      <a href="#matching">Name Matching</a>
+      <a href="#impact">Impact</a>
+      <a href="#run">Run It</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch color theme">
+      <svg class="theme-light-icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="theme-dark-icon" aria-hidden="true"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============================================================ hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Case study · Sodexo India procurement pilot</span>
+          <h1>Tomorrow’s grocery order, <em>drafted before the chef sits down.</em></h1>
+          <p class="lede">Every evening, someone in each cafeteria kitchen works out the next day’s order by hand. Auto-Indent does the arithmetic: it forecasts headcount, turns the cycle menu into ingredients, translates <i>pyaz</i> and <i>tur dal</i> into supplier SKUs, and hands the unit manager a cart to approve.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#math">Work Out an Order <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#run"><svg aria-hidden="true"><use href="#i-term"/></svg> Run It Locally</a>
+          </div>
+          <p class="hero-note">Every number on this page comes from the real engine, run on synthetic data for 10 fictional kitchens.</p>
+        </div>
+
+        <figure class="chat" aria-label="Sample WhatsApp indent generated by the tool">
+          <div class="chat-head">
+            <span class="chat-avatar" aria-hidden="true">S01</span>
+            <div>
+              <div class="chat-title" id="chat-title">Tech Park A · Hinjewadi</div>
+              <div class="chat-sub" id="chat-sub">Indent for tomorrow</div>
+            </div>
+          </div>
+          <div class="chat-body"><div class="bubble" id="bubble"></div></div>
+          <figcaption class="chat-foot">
+            <span><strong class="num" id="chat-total">₹1,45,132</strong> · <span id="chat-items">39</span> items</span>
+            <span class="tag tag-warn" id="chat-local">4 to buy locally</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="stats reveal" role="list">
+        <div class="stat" role="listitem"><div class="stat-value">6<small>hrs</small></div><div class="stat-label">saved each week across the 10 pilot sites</div></div>
+        <div class="stat" role="listitem"><div class="stat-value">40<small>%</small></div><div class="stat-label">less time per order: 15 minutes by hand, 9 to check the draft</div></div>
+        <div class="stat" role="listitem"><div class="stat-value num" id="st-lines">391</div><div class="stat-label">order lines drafted for <span id="st-pax">8,162</span> people tomorrow</div></div>
+        <div class="stat" role="listitem"><div class="stat-value num"><span id="st-mape">5.8</span><small>%</small></div><div class="stat-label">headcount forecast error, against <span id="st-naive">7.4</span>% for “same as last week”</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ problem -->
+  <section class="block" id="problem">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">01 · The problem</span><h2>A 15-minute routine, repeated at every kitchen, every evening.</h2></div>
+        <p>A contract caterer runs hundreds of on-site kitchens in offices, plants, campuses and hospitals. At each one, the order depends on whoever happens to be on shift. Small errors add up to wastage on one side and emergency local buying on the other.</p>
+      </div>
+      <ol class="routine">
+        <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><h3>Guess the headcount</h3><p>From memory, with no record of last month’s Fridays or tomorrow’s town hall.</p><span class="cost">Over-order and food is wasted</span></li>
+        <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-calc"/></svg></span><h3>Multiply the menu</h3><p>Dish by dish, recipe grams times plates, in a notebook or a fragile spreadsheet.</p><span class="cost">One wrong cell, one wrong order</span></li>
+        <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-box"/></svg></span><h3>Walk the store room</h3><p>Count what’s left on the shelves and subtract it, if there’s time.</p><span class="cost">Stock gets ignored, money sits idle</span></li>
+        <li class="reveal"><span class="ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><h3>Type it into the app</h3><p>Translate <i>kanda</i>, <i>kadi patta</i> and <i>chai patti</i> into catalogue items, one at a time.</p><span class="cost">Missed items mean costly local buys</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ how -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">02 · How it works</span><h2>Seven steps from headcount to cart.</h2></div>
+        <p>Rules handle everything that can be calculated. AI is used only where rules break, on messy ingredient names and free-text notes, and its output is checked before it reaches an order.</p>
+      </div>
+      <ol class="pipeline">
+        <li class="reveal"><span class="n">01</span><div><h3>Forecast headcount</h3><div class="io"><span class="pill">10 weeks of history</span></div></div><p>For each kitchen and weekday, average the last four same-weekdays after dropping the busiest and quietest. One-off events don’t skew the number, and managers can see why it is what it is.</p></li>
+        <li class="reveal"><span class="n">02</span><div><h3>Read the chef’s notes</h3><div class="io"><span class="pill">plain text</span><span class="pill">rules, then AI</span></div></div><p>Notes like <code>S03 event +200 on wed</code> or <code>site 2 closed saturday</code> become structured changes. Rules run first; the AI fallback’s output is validated against a schema.</p></li>
+        <li class="reveal"><span class="n">03</span><div><h3>Explode the menu</h3><div class="io"><span class="pill">cycle menu</span><span class="pill">140 recipe lines</span></div></div><p>Meal headcount × dish share (40% pick the chicken) × grams per portion gives the need for each ingredient, per kitchen, per day.</p></li>
+        <li class="reveal"><span class="n">04</span><div><h3>Match names to SKUs</h3><div class="io"><span class="pill">alias</span><span class="pill">fuzzy</span><span class="pill">AI</span><span class="pill">human</span></div></div><p>A cascade from exact alias to fuzzy match to a constrained AI pick to human review. Every approval becomes an alias, so the review queue shrinks each week.</p></li>
+        <li class="reveal"><span class="n">05</span><div><h3>Net off stock</h3><div class="io"><span class="pill">wastage buffer</span><span class="pill">store room</span></div></div><p>Need × (1 + category buffer) − stock on hand. Fresh produce covers two days; dry stores cover seven. Both are configurable.</p></li>
+        <li class="reveal"><span class="n">06</span><div><h3>Round to packs</h3><div class="io"><span class="pill">45 catalogue SKUs</span></div></div><p>Always rounds up to the supplier’s pack size, and flags any kitchen whose order falls under the minimum order value.</p></li>
+        <li class="reveal"><span class="n">07</span><div><h3>Send it</h3><div class="io"><span class="pill">WhatsApp</span><span class="pill">cart CSV</span><span class="pill">Excel</span></div></div><p>A WhatsApp-ready indent for the kitchen, a cart file for the supplier, and a consolidated workbook for the regional team.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ math -->
+  <section class="block" id="math">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">03 · Show the math</span><h2>Pick any line. See exactly how it was worked out.</h2></div>
+        <p>Chefs won’t trust a number they can’t check. Every order line breaks down into six steps. Change the headcount or the stock below and watch the order update.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="controls">
+          <div class="field"><label for="c-site">Kitchen</label><select id="c-site" name="kitchen" autocomplete="off"></select></div>
+          <div class="field"><label for="c-sku">Product</label><select id="c-sku" name="product" autocomplete="off"></select></div>
+          <div class="field">
+            <label for="c-pax">Headcount change</label>
+            <div class="range-row"><input type="range" id="c-pax" name="pax" min="-30" max="30" step="5" value="0" aria-describedby="c-pax-hint"><output id="c-pax-out" for="c-pax">0%</output></div>
+            <span class="hint" id="c-pax-hint">e.g. +20% for a client visit</span>
+          </div>
+          <div class="field">
+            <label for="c-stock">Already in the store room (<span id="c-unit">kg</span>)</label>
+            <input type="number" id="c-stock" name="stock" min="0" step="0.5" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <div class="chain" id="chain" aria-live="polite"></div>
+        <div class="calc-foot">
+          <code class="formula" id="formula"></code>
+          <span id="cover"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ forecast -->
+  <section class="block" id="forecast">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">04 · Who’s eating?</span><h2>A forecast simple enough to trust and override.</h2></div>
+        <p>A black-box model would be marginally better and much harder to argue with. The weekday-aware trimmed mean beats the naive baseline, and the chef’s notes cover what history can’t know.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <div class="chart-head">
+            <div class="field"><label for="f-site">Kitchen</label><select id="f-site" name="forecast-kitchen" autocomplete="off"></select></div>
+            <ul class="legend" aria-hidden="true">
+              <li><span class="sw hist"></span>Last 4 weeks</li>
+              <li><span class="sw fc"></span>Forecast</li>
+              <li><span class="sw adj"></span>With chef’s notes</li>
+            </ul>
+          </div>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg class="chart" id="chart" viewBox="0 0 720 300" role="img" aria-labelledby="chart-desc"><desc id="chart-desc">Daily headcount for the last four weeks and the forecast for the next seven days.</desc></svg>
+            <div class="chart-tip" id="chart-tip" aria-hidden="true"></div>
+          </div>
+          <p class="chart-note" id="chart-note"></p>
+        </div>
+        <div class="panel acc reveal">
+          <div>
+            <h3>Average forecast error</h3>
+            <p class="chart-note" style="margin-top:4px">Walk-forward backtest over the last two weeks, all 10 kitchens</p>
+          </div>
+          <div class="bar-row"><span>This forecast</span><strong id="b-model">5.8%</strong><div class="track"><div class="fill" id="b-model-fill"></div></div></div>
+          <div class="bar-row naive"><span>Copy last week</span><strong id="b-naive">7.4%</strong><div class="track"><div class="fill" id="b-naive-fill"></div></div></div>
+          <div>
+            <h3 style="margin-bottom:10px">Chef’s notes, as typed</h3>
+            <div class="notes-box">
+              <div><span>add 120 pax lunch friday S05</span><span>+120 lunch</span></div>
+              <div><span>S03 event +200 on wed</span><span>+200 all meals</span></div>
+              <div><span>site 2 closed saturday</span><span>closed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ matching -->
+  <section class="block" id="matching">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">05 · Name matching</span><h2>Chefs write <i>pyaz</i>. Suppliers sell “Onion (Nashik Red) 1&nbsp;kg”.</h2></div>
+        <p>Each ingredient passes through a cascade and stops at the first step that’s confident. When nothing is, it asks a person instead of guessing, and remembers the answer.</p>
+      </div>
+      <ol class="cascade" id="cascade">
+        <li class="reveal"><div class="count" data-k="alias">31</div><h3>Known alias</h3><p><i>kanda</i>, <i>pyaz</i> → Onion. Instant and exact.</p></li>
+        <li class="reveal"><div class="count" data-k="fuzzy">16</div><h3>Fuzzy spelling</h3><p><i>sona masuri</i> → Sona Masoori Rice, scored with rapidfuzz.</p></li>
+        <li class="reveal"><div class="count" data-k="llm">0</div><h3>Constrained AI</h3><p>Picks only from the top candidates, never invents a SKU. Off in this demo run.</p></li>
+        <li class="reveal human"><div class="count" data-k="review">4</div><h3>Human review</h3><p>Low confidence goes to the manager. One click saves it as an alias.</p></li>
+      </ol>
+      <div class="table-wrap reveal">
+        <table>
+          <caption class="visually-hidden">Sample ingredient matches</caption>
+          <thead><tr><th scope="col">Chef’s name</th><th scope="col">Supplier product</th><th scope="col">Matched by</th><th scope="col" class="r">Confidence</th></tr></thead>
+          <tbody id="match-rows"></tbody>
+        </table>
+      </div>
+      <ul class="guard">
+        <li class="reveal"><svg aria-hidden="true"><use href="#i-shield"/></svg><p><strong>The AI never invents SKUs</strong>It chooses from a shortlist the fuzzy matcher hands it, or says no match.</p></li>
+        <li class="reveal"><svg aria-hidden="true"><use href="#i-eye"/></svg><p><strong>Nothing slips in silently</strong>Unknown items like <i>hing</i> go to review or are flagged “buy locally”.</p></li>
+        <li class="reveal"><svg aria-hidden="true"><use href="#i-check"/></svg><p><strong>Every line shows its source</strong>Alias, fuzzy or AI, so a reviewer knows which lines to look at twice.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ all kitchens -->
+  <section class="block" id="kitchens">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">06 · The regional view</span><h2><span id="k-total">₹16.34 lakh</span> across 10 kitchens, drafted in seconds.</h2></div>
+        <p>Delivery for <span id="k-date">Monday 30 November</span>. Combined quantities across kitchens give the regional team a stronger hand when negotiating prices with the supplier.</p>
+      </div>
+      <ul class="kitchens reveal" id="kitchen-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ impact -->
+  <section class="block" id="impact">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">07 · Impact</span><h2>About 6 hours a week back, across 10 kitchens.</h2></div>
+        <p>Measured as the time to make an indent by hand against the time to review the tool’s draft. Change the inputs to see what it’s worth at network scale.</p>
+      </div>
+      <div class="impact">
+        <div class="panel reveal">
+          <div class="controls">
+            <div class="field"><label for="i-sites">Kitchens</label><input type="number" id="i-sites" name="sites" min="1" max="5000" value="10" inputmode="numeric" autocomplete="off"></div>
+            <div class="field"><label for="i-orders">Orders per kitchen per week</label><input type="number" id="i-orders" name="orders" min="1" max="21" value="6" inputmode="numeric" autocomplete="off"></div>
+            <div class="field"><label for="i-manual">Minutes per order by hand</label><input type="number" id="i-manual" name="manual" min="1" max="240" value="15" inputmode="numeric" autocomplete="off"></div>
+            <div class="field"><label for="i-tool">Minutes to check the draft</label><input type="number" id="i-tool" name="tool" min="0" max="240" value="9" inputmode="numeric" autocomplete="off"></div>
+          </div>
+          <div class="presets" role="group" aria-label="Network size presets">
+            <button class="chip" type="button" data-sites="10" aria-pressed="true">Pilot · 10</button>
+            <button class="chip" type="button" data-sites="100" aria-pressed="false">One region · 100</button>
+            <button class="chip" type="button" data-sites="1200" aria-pressed="false">Network · 1,200</button>
+          </div>
+        </div>
+        <div class="impact-out reveal" aria-live="polite">
+          <div class="stat"><div class="stat-value num" id="o-week">6</div><div class="stat-label">hours saved each week</div></div>
+          <div class="stat"><div class="stat-value num" id="o-year">312</div><div class="stat-label">hours saved each year</div></div>
+          <div class="stat"><div class="stat-value num" id="o-fte">0.2</div><div class="stat-label">full-time roles freed, at 40 hours a week</div></div>
+          <div class="stat"><div class="stat-value num" id="o-pct">40%</div><div class="stat-label">faster per order</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ gallery -->
+  <section class="block" id="app">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">08 · Inside the app</span><h2>Built for the person approving the order.</h2></div>
+        <p>A Streamlit app with plain-language labels, one task per tab, and the math behind every number one click away.</p>
+      </div>
+      <ul class="gallery" id="gallery">
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/00_start.webp" aria-label="Enlarge screenshot: Overview"><img src="assets/shots/00_start.webp" width="1440" height="1000" alt="Overview tab showing 10 kitchens, 8,162 people, 391 products and a six-step breakdown for onions" loading="lazy" decoding="async"></button><figcaption>Overview<span>Tomorrow at a glance, and one line worked out in full</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/01_plan.webp" aria-label="Enlarge screenshot: Headcount"><img src="assets/shots/01_plan.webp" width="1440" height="1000" alt="Headcount tab with chef's notes and a forecast chart" loading="lazy" decoding="async"></button><figcaption>Headcount<span>Forecast plus chef’s notes</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/02_site_order.webp" aria-label="Enlarge screenshot: Kitchen order"><img src="assets/shots/02_site_order.webp" width="1440" height="1000" alt="Kitchen order tab listing products, quantities, packs and cost" loading="lazy" decoding="async"></button><figcaption>Kitchen order<span>Needed, in store, to buy, packs</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/03_all_sites.webp" aria-label="Enlarge screenshot: All kitchens"><img src="assets/shots/03_all_sites.webp" width="1440" height="1000" alt="All kitchens tab with order values and spend by category" loading="lazy" decoding="async"></button><figcaption>All kitchens<span>Regional spend and largest lines</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/04_sku_review.webp" aria-label="Enlarge screenshot: Name matching"><img src="assets/shots/04_sku_review.webp" width="1440" height="1000" alt="Name matching tab with a review queue for unmatched ingredients" loading="lazy" decoding="async"></button><figcaption>Name matching<span>Human-in-the-loop review</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/05_impact.webp" aria-label="Enlarge screenshot: Time saved"><img src="assets/shots/05_impact.webp" width="1440" height="1000" alt="Time saved tab with inputs and hours saved" loading="lazy" decoding="async"></button><figcaption>Time saved<span>Scales the pilot to any network</span></figcaption></figure></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ choices -->
+  <section class="block" id="choices">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">09 · Design choices</span><h2>Deliberately boring where it matters.</h2></div>
+        <p>The goal was a tool unit managers would actually use on a busy evening, which rules out anything they can’t explain to their boss.</p>
+      </div>
+      <div class="choices">
+        <div class="reveal"><h3>Simple forecast, on purpose</h3><p>Site managers need to trust and override the number. A trimmed mean they can reason about beats a model they can’t, and chef’s notes cover known events.</p></div>
+        <div class="reveal"><h3>AI only where rules break</h3><p>Messy names and free-text notes. Deterministic logic handles the rest, so the same inputs always give the same order.</p></div>
+        <div class="reveal"><h3>A loop that learns</h3><p>Each human approval becomes an alias. The review queue gets shorter every week without retraining anything.</p></div>
+      </div>
+      <ul class="next">
+        <li class="reveal"><strong>Live supplier API</strong><span>Push the cart directly instead of a file.</span></li>
+        <li class="reveal"><strong>Automatic stock</strong><span>Feed consumption from POS instead of a manual count.</span></li>
+        <li class="reveal"><strong>Yield factors</strong><span>Per-ingredient peel and trim loss instead of category buffers.</span></li>
+        <li class="reveal"><strong>Substitution alerts</strong><span>Suggest a swap when a SKU is out of stock or its price jumps.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ run -->
+  <section class="block" id="run">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">10 · Run it</span><h2>Four commands, no API key needed.</h2></div>
+        <p>Without a key, matching and note-reading run on rules and fuzzy matching. Add a Gemini or Claude key to <code>.env</code> to switch on the AI fallback.</p>
+      </div>
+      <div class="run">
+        <div class="term reveal">
+          <div class="term-head"><span>Terminal</span><button class="copy" type="button" id="copy" aria-live="polite">Copy</button></div>
+<pre id="cmds"><span class="c"># install</span>
+<span class="p">$ </span>pip install -r requirements.txt
+<span class="c"># web app</span>
+<span class="p">$ </span>python -m streamlit run app.py
+<span class="c"># batch run for all 10 kitchens → outputs/</span>
+<span class="p">$ </span>python run.py
+<span class="c"># 14 tests</span>
+<span class="p">$ </span>python -m pytest -q</pre>
+        </div>
+        <ul class="stack reveal">
+          <li><span>Engine</span><span>Python, pandas, NumPy</span></li>
+          <li><span>Matching</span><span>rapidfuzz, alias dictionary</span></li>
+          <li><span>AI fallback</span><span>Gemini or Claude over plain HTTPS, schema-validated</span></li>
+          <li><span>Interface</span><span>Streamlit, Plotly</span></li>
+          <li><span>Outputs</span><span>WhatsApp text, cart CSV, Excel via openpyxl</span></li>
+          <li><span>Tests</span><span>pytest, 14 tests</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p><strong>Built by Shivam Paymode</strong>, rebuilding a procurement-digitization pilot from a Growth &amp; Consulting internship at Sodexo India.</p>
+    <p>All data is synthetic: site names, prices, headcounts and stock are simulated. This is not an official Sodexo or Zomato/Hyperpure product.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged screenshot">
+  <button class="icon-btn close" type="button" id="lb-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <img id="lb-img" alt="" width="1440" height="1000">
+  <p id="lb-cap"></p>
+</dialog>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
