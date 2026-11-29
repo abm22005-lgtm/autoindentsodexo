@@ -33,6 +33,15 @@
     <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 9h18M3 15h18"/><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   </defs>
 </svg>
@@ -44,8 +53,9 @@
       <a href="#problem">Problem</a>
       <a href="#how">How It Works</a>
       <a href="#math">The Math</a>
-      <a href="#matching">Name Matching</a>
-      <a href="#impact">Impact</a>
+      <a href="#cart">Cart</a>
+      <a href="#loop">POS Loop</a>
+      <a href="#sheets">Data</a>
       <a href="#run">Run It</a>
     </nav>
     <button class="icon-btn" id="theme" type="button" aria-label="Switch color theme">
@@ -63,7 +73,7 @@
         <div>
           <span class="eyebrow">Case study · Sodexo India procurement pilot</span>
           <h1>Tomorrow’s grocery order, <em>drafted before the chef sits down.</em></h1>
-          <p class="lede">Every evening, someone in each cafeteria kitchen works out the next day’s order by hand. Auto-Indent does the arithmetic: it forecasts headcount, turns the cycle menu into ingredients, translates <i>pyaz</i> and <i>tur dal</i> into supplier SKUs, and hands the unit manager a cart to approve.</p>
+          <p class="lede">Every evening, someone in each cafeteria kitchen works out the next day’s order by hand. Auto-Indent does the arithmetic: it forecasts headcount, turns the cycle menu into ingredients, translates <i>pyaz</i> and <i>tur dal</i> into supplier SKUs, fills the cart, and learns from what the POS actually sold.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#math">Work Out an Order <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="btn btn-ghost" href="https://github.com/abm22005-lgtm/autoindentsodexo"><svg aria-hidden="true"><use href="#i-term"/></svg> View the Code</a>
@@ -82,16 +92,16 @@
           <div class="chat-body"><div class="bubble" id="bubble"></div></div>
           <figcaption class="chat-foot">
             <span><strong class="num" id="chat-total">₹1,45,132</strong> · <span id="chat-items">39</span> items</span>
-            <span class="tag tag-warn" id="chat-local">4 to buy locally</span>
+            <a class="chat-link" href="#cart">Open this cart <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </figcaption>
         </figure>
       </div>
 
       <div class="stats reveal" role="list">
-        <div class="stat" role="listitem"><div class="stat-value">6<small>hrs</small></div><div class="stat-label">saved each week across the 10 pilot sites</div></div>
-        <div class="stat" role="listitem"><div class="stat-value">40<small>%</small></div><div class="stat-label">less time per order: 15 minutes by hand, 9 to check the draft</div></div>
-        <div class="stat" role="listitem"><div class="stat-value num" id="st-lines">391</div><div class="stat-label">order lines drafted for <span id="st-pax">8,162</span> people tomorrow</div></div>
-        <div class="stat" role="listitem"><div class="stat-value num"><span id="st-mape">5.8</span><small>%</small></div><div class="stat-label">headcount forecast error, against <span id="st-naive">7.4</span>% for “same as last week”</div></div>
+        <div class="stat" role="listitem"><div class="stat-value">6<small>hrs</small></div><div class="stat-label">saved each week across the 10 pilot sites</div><button class="math-btn" type="button" data-explain="hours_week"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+        <div class="stat" role="listitem"><div class="stat-value">40<small>%</small></div><div class="stat-label">less time per order: 15 minutes by hand, 9 to check the draft</div><button class="math-btn" type="button" data-explain="hours_week"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+        <div class="stat" role="listitem"><div class="stat-value num" id="st-lines">391</div><div class="stat-label">order lines drafted for <span id="st-pax">8,162</span> people tomorrow</div><button class="math-btn" type="button" data-explain="products"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+        <div class="stat" role="listitem"><div class="stat-value num"><span id="st-mape">5.8</span><small>%</small></div><div class="stat-label">headcount forecast error, against <span id="st-naive">7.4</span>% for “same as last week”</div><button class="math-btn" type="button" data-explain="forecast_error"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
       </div>
     </div>
   </section>
@@ -120,13 +130,13 @@
         <p>Rules handle everything that can be calculated. AI is used only where rules break, on messy ingredient names and free-text notes, and its output is checked before it reaches an order.</p>
       </div>
       <ol class="pipeline">
-        <li class="reveal"><span class="n">01</span><div><h3>Forecast headcount</h3><div class="io"><span class="pill">10 weeks of history</span></div></div><p>For each kitchen and weekday, average the last four same-weekdays after dropping the busiest and quietest. One-off events don’t skew the number, and managers can see why it is what it is.</p></li>
-        <li class="reveal"><span class="n">02</span><div><h3>Read the chef’s notes</h3><div class="io"><span class="pill">plain text</span><span class="pill">rules, then AI</span></div></div><p>Notes like <code>S03 event +200 on wed</code> or <code>site 2 closed saturday</code> become structured changes. Rules run first; the AI fallback’s output is validated against a schema.</p></li>
-        <li class="reveal"><span class="n">03</span><div><h3>Explode the menu</h3><div class="io"><span class="pill">cycle menu</span><span class="pill">140 recipe lines</span></div></div><p>Meal headcount × dish share (40% pick the chicken) × grams per portion gives the need for each ingredient, per kitchen, per day.</p></li>
-        <li class="reveal"><span class="n">04</span><div><h3>Match names to SKUs</h3><div class="io"><span class="pill">alias</span><span class="pill">fuzzy</span><span class="pill">AI</span><span class="pill">human</span></div></div><p>A cascade from exact alias to fuzzy match to a constrained AI pick to human review. Every approval becomes an alias, so the review queue shrinks each week.</p></li>
-        <li class="reveal"><span class="n">05</span><div><h3>Net off stock</h3><div class="io"><span class="pill">wastage buffer</span><span class="pill">store room</span></div></div><p>Need × (1 + category buffer) − stock on hand. Fresh produce covers two days; dry stores cover seven. Both are configurable.</p></li>
-        <li class="reveal"><span class="n">06</span><div><h3>Round to packs</h3><div class="io"><span class="pill">45 catalogue SKUs</span></div></div><p>Always rounds up to the supplier’s pack size, and flags any kitchen whose order falls under the minimum order value.</p></li>
-        <li class="reveal"><span class="n">07</span><div><h3>Send it</h3><div class="io"><span class="pill">WhatsApp</span><span class="pill">cart CSV</span><span class="pill">Excel</span></div></div><p>A WhatsApp-ready indent for the kitchen, a cart file for the supplier, and a consolidated workbook for the regional team.</p></li>
+        <li class="reveal"><span class="n">01</span><div><h3>Forecast headcount</h3><div class="io"><span class="pill">10 weeks of history</span></div></div><p>For each kitchen and weekday, average the last four same-weekdays after dropping the busiest and quietest. One-off events don’t skew the number, and managers can see why it is what it is. <a class="see" href="#forecast">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">02</span><div><h3>Read the chef’s notes</h3><div class="io"><span class="pill">plain text</span><span class="pill">rules, then AI</span></div></div><p>Notes like <code>S03 event +200 on wed</code> or <code>site 2 closed saturday</code> become structured changes. Rules run first; the AI fallback’s output is validated against a schema. <a class="see" href="#forecast">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">03</span><div><h3>Explode the menu</h3><div class="io"><span class="pill">cycle menu</span><span class="pill">140 recipe lines</span></div></div><p>Meal headcount × dish share (40% pick the chicken) × grams per portion gives the need for each ingredient, per kitchen, per day. <a class="see" href="#math">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">04</span><div><h3>Match names to SKUs</h3><div class="io"><span class="pill">alias</span><span class="pill">fuzzy</span><span class="pill">AI</span><span class="pill">human</span></div></div><p>A cascade from exact alias to fuzzy match to a constrained AI pick to human review. Every approval becomes an alias, so the review queue shrinks each week. <a class="see" href="#matching">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">05</span><div><h3>Net off stock</h3><div class="io"><span class="pill">wastage buffer</span><span class="pill">store room</span></div></div><p>Need × (1 + category buffer) − stock on hand. Fresh produce covers two days; dry stores cover seven. Both are configurable. <a class="see" href="#math">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">06</span><div><h3>Round to packs</h3><div class="io"><span class="pill">45 catalogue SKUs</span></div></div><p>Always rounds up to the supplier’s pack size, and flags any kitchen whose order falls under the minimum order value. <a class="see" href="#math">See it <span aria-hidden="true">→</span></a></p></li>
+        <li class="reveal"><span class="n">07</span><div><h3>Send it</h3><div class="io"><span class="pill">WhatsApp</span><span class="pill">cart CSV</span><span class="pill">Excel</span></div></div><p>A WhatsApp-ready indent for the kitchen, a cart file for the supplier, and a consolidated workbook for the regional team. <a class="see" href="#cart">See it <span aria-hidden="true">→</span></a></p></li>
       </ol>
     </div>
   </section>
@@ -212,10 +222,10 @@
         <p>Each ingredient passes through a cascade and stops at the first step that’s confident. When nothing is, it asks a person instead of guessing, and remembers the answer.</p>
       </div>
       <ol class="cascade" id="cascade">
-        <li class="reveal"><div class="count" data-k="alias">31</div><h3>Known alias</h3><p><i>kanda</i>, <i>pyaz</i> → Onion. Instant and exact.</p></li>
-        <li class="reveal"><div class="count" data-k="fuzzy">16</div><h3>Fuzzy spelling</h3><p><i>sona masuri</i> → Sona Masoori Rice, scored with rapidfuzz.</p></li>
-        <li class="reveal"><div class="count" data-k="llm">0</div><h3>Constrained AI</h3><p>Picks only from the top candidates, never invents a SKU. Off in this demo run.</p></li>
-        <li class="reveal human"><div class="count" data-k="review">4</div><h3>Human review</h3><p>Low confidence goes to the manager. One click saves it as an alias.</p></li>
+        <li class="reveal"><button class="count" type="button" data-explain="known_names" data-k="alias" aria-label="Show the math for this count">31</button><h3>Known alias</h3><p><i>kanda</i>, <i>pyaz</i> → Onion. Instant and exact.</p></li>
+        <li class="reveal"><button class="count" type="button" data-explain="fuzzy" data-k="fuzzy" aria-label="Show the math for this count">16</button><h3>Fuzzy spelling</h3><p><i>sona masuri</i> → Sona Masoori Rice, scored with rapidfuzz.</p></li>
+        <li class="reveal"><button class="count" type="button" data-explain="ai" data-k="llm" aria-label="Show the math for this count">0</button><h3>Constrained AI</h3><p>Picks only from the top candidates, never invents a SKU. Off in this demo run.</p></li>
+        <li class="reveal human"><button class="count" type="button" data-explain="review" data-k="review" aria-label="Show the math for this count">4</button><h3>Human review</h3><p>Low confidence goes to the manager. One click saves it as an alias.</p></li>
       </ol>
       <div class="table-wrap reveal">
         <table>
@@ -239,7 +249,125 @@
         <div><span class="kicker">06 · The regional view</span><h2><span id="k-total">₹16.34 lakh</span> across 10 kitchens, drafted in seconds.</h2></div>
         <p>Delivery for <span id="k-date">Monday 30 November</span>. Combined quantities across kitchens give the regional team a stronger hand when negotiating prices with the supplier.</p>
       </div>
+      <p class="hint-line">Click a kitchen to work out its order line by line. <button class="math-btn" type="button" data-explain="order_value"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></p>
       <ul class="kitchens reveal" id="kitchen-list"></ul>
+    </div>
+  </section>
+
+
+  <!-- ============================================================ cart -->
+  <section class="block" id="cart">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">07 · The cart</span><h2>The cart fills itself. You check it and send it.</h2></div>
+        <p>Every order line becomes a cart line at the supplier’s pack size. Change any quantity and the total updates. Then send it: a bulk-upload file, a WhatsApp message, or one click per item into the supplier’s own search.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="cart-top">
+          <div class="field"><label for="cart-site">Kitchen</label><select id="cart-site" name="cart-kitchen" autocomplete="off"></select></div>
+          <div class="cart-sum" aria-live="polite">
+            <div><span class="label">Products</span><strong class="num" id="cart-n">39</strong></div>
+            <div><span class="label">Packs</span><strong class="num" id="cart-packs">0</strong></div>
+            <div><span class="label">Total</span><strong class="num" id="cart-total">₹0</strong></div>
+            <button class="math-btn" type="button" data-explain="packs"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="cart-table">
+            <caption class="visually-hidden">Cart lines with editable pack quantities and supplier search links</caption>
+            <thead><tr><th scope="col">Product</th><th scope="col">Pack</th><th scope="col">Packs</th><th scope="col" class="r">Price</th><th scope="col" class="r">Total</th><th scope="col">Find it at</th></tr></thead>
+            <tbody id="cart-rows"></tbody>
+          </table>
+        </div>
+        <div class="cart-actions">
+          <button class="btn btn-primary" type="button" id="cart-csv"><svg aria-hidden="true"><use href="#i-download"/></svg> Download Bulk Upload File</button>
+          <button class="btn btn-ghost" type="button" id="cart-wa" aria-live="polite">Copy WhatsApp Text</button>
+          <button class="btn btn-ghost" type="button" id="cart-more">Show All Lines</button>
+          <button class="btn btn-ghost" type="button" id="cart-reset" hidden>Reset to the Draft</button>
+        </div>
+        <p class="fine">Hyperpure, Blinkit, Zepto and Swiggy Instamart don’t offer a public API for filling a cart, so each line opens that supplier’s own search. In the app, the same cart also fills a demo store end to end, and a connector is ready for a partner API.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ loop -->
+  <section class="block" id="loop">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">08 · Closing the loop</span><h2>What the POS sells today shapes tomorrow’s order.</h2></div>
+        <p>Sales come from the kitchen’s POS, here simulated in Petpooja’s item-wise report format. Each item sold uses up ingredients. Closing the day writes the real headcount and the new stock back, so the next forecast and order start from facts.</p>
+      </div>
+      <ol class="loop-steps reveal">
+        <li><a href="#forecast"><span class="n">1</span>Forecast headcount</a></li>
+        <li><a href="#math"><span class="n">2</span>Draft the order</a></li>
+        <li><a href="#cart"><span class="n">3</span>Fill the cart</a></li>
+        <li><a href="#cart"><span class="n">4</span>Receive delivery</a></li>
+        <li><a href="#replay"><span class="n">5</span>Sell on the POS</a></li>
+        <li><a href="#replay"><span class="n">6</span>Close the day</a></li>
+      </ol>
+      <div class="panel reveal" id="replay">
+        <div class="replay-head">
+          <div>
+            <strong id="rp-title">S01 · Tech Park A</strong>
+            <span class="fine" id="rp-sub">Simulated Petpooja feed</span>
+          </div>
+          <div class="replay-ctrl">
+            <button class="btn btn-primary" type="button" id="rp-play"><svg aria-hidden="true"><use href="#i-play"/></svg> <span>Play the Day</span></button>
+            <button class="icon-btn" type="button" id="rp-restart" aria-label="Restart the day"><svg aria-hidden="true"><use href="#i-replay"/></svg></button>
+            <div class="presets" role="group" aria-label="Replay speed">
+              <button class="chip" type="button" data-speed="1" aria-pressed="false">1×</button>
+              <button class="chip" type="button" data-speed="3" aria-pressed="true">3×</button>
+              <button class="chip" type="button" data-speed="8" aria-pressed="false">8×</button>
+            </div>
+          </div>
+        </div>
+        <div class="replay-stats">
+          <div class="clock-box"><span class="fine" id="rp-state">Before service</span><span class="clock num" id="rp-clock">07:00</span></div>
+          <div class="rs"><span class="label">Covers so far</span><strong class="num" id="rp-covers">0</strong><span class="fine" id="rp-covers-of">of ~0 forecast</span><button class="math-btn" type="button" data-explain="covers"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+          <div class="rs"><span class="label">Items sold</span><strong class="num" id="rp-items">0</strong><button class="math-btn" type="button" data-explain="consumed"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+          <div class="rs"><span class="label">Sales</span><strong class="num" id="rp-sales">₹0</strong></div>
+          <div class="rs"><span class="label">Headcount estimate</span><strong class="num" id="rp-pax">0</strong><span class="fine" id="rp-fc">forecast 0</span><button class="math-btn" type="button" data-explain="actual_pax"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
+        </div>
+        <div class="split replay-body">
+          <div>
+            <h3 class="mini">Covers every 15 minutes</h3>
+            <ul class="legend" aria-hidden="true"><li><span class="sw sq b"></span>Breakfast</li><li><span class="sw sq l"></span>Lunch</li><li><span class="sw sq s"></span>Snacks</li></ul>
+            <svg class="chart" id="rp-chart" viewBox="0 0 720 240" role="img" aria-labelledby="rp-chart-desc"><desc id="rp-chart-desc">Covers per 15 minutes through the day, by meal.</desc></svg>
+          </div>
+          <div>
+            <h3 class="mini">Store room, after the morning delivery</h3>
+            <ul class="stock-bars" id="rp-stock"></ul>
+          </div>
+        </div>
+        <div class="close-out" id="rp-close" hidden aria-live="polite">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <p><strong>Day closed.</strong> <span id="rp-close-text"></span></p>
+        </div>
+        <details class="sample">
+          <summary>What a Petpooja item-wise report looks like</summary>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Invoice No.</th><th scope="col">Time</th><th scope="col">Item Name</th><th scope="col">Category</th><th scope="col" class="r">Qty</th><th scope="col" class="r">Total</th></tr></thead><tbody id="rp-sample"></tbody></table></div>
+          <p class="fine">Upload a real export in the app, or connect Petpooja’s partner API once it issues credentials.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ sheets -->
+  <section class="block" id="sheets">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div><span class="kicker">09 · The data behind it</span><h2>Eight sheets drive every number.</h2></div>
+        <p>Each “Show the math” panel names the sheets it comes from. In the app you edit them in place, upload a replacement, or roll back to a backup, and the order recalculates on save.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="presets sheet-pills" role="group" aria-label="Choose a sheet" id="sheet-pills"></div>
+        <div class="sheet-meta">
+          <div><h3 id="sh-title">Stock on hand</h3><p id="sh-drives"></p></div>
+          <span class="pill" id="sh-size"></span>
+        </div>
+        <div class="table-wrap"><table><caption class="visually-hidden">First rows of the selected sheet</caption><thead id="sh-head"></thead><tbody id="sh-body"></tbody></table></div>
+        <p class="fine" id="sh-file"></p>
+      </div>
     </div>
   </section>
 
@@ -247,7 +375,7 @@
   <section class="block" id="impact">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><span class="kicker">07 · Impact</span><h2>About 6 hours a week back, across 10 kitchens.</h2></div>
+        <div><span class="kicker">10 · Impact</span><h2>About 6 hours a week back, across 10 kitchens.</h2></div>
         <p>Measured as the time to make an indent by hand against the time to review the tool’s draft. Change the inputs to see what it’s worth at network scale.</p>
       </div>
       <div class="impact">
@@ -269,6 +397,7 @@
           <div class="stat"><div class="stat-value num" id="o-year">312</div><div class="stat-label">hours saved each year</div></div>
           <div class="stat"><div class="stat-value num" id="o-fte">0.2</div><div class="stat-label">full-time roles freed, at 40 hours a week</div></div>
           <div class="stat"><div class="stat-value num" id="o-pct">40%</div><div class="stat-label">faster per order</div></div>
+          <div class="impact-math"><button class="math-btn" type="button" data-explain="hours_week"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button></div>
         </div>
       </div>
     </div>
@@ -278,16 +407,16 @@
   <section class="block" id="app">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><span class="kicker">08 · Inside the app</span><h2>Built for the person approving the order.</h2></div>
-        <p>A Streamlit app with plain-language labels, one task per tab, and the math behind every number one click away.</p>
+        <div><span class="kicker">11 · Inside the app</span><h2>Built for the person approving the order.</h2></div>
+        <p>A ten-page Streamlit app: plan the order, fill and send the cart, run the POS day, and edit the sheets. Every number has its math one click away.</p>
       </div>
       <ul class="gallery" id="gallery">
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/00_start.webp" aria-label="Enlarge screenshot: Overview"><img src="assets/shots/00_start.webp" width="1440" height="1000" alt="Overview tab showing 10 kitchens, 8,162 people, 391 products and a six-step breakdown for onions" loading="lazy" decoding="async"></button><figcaption>Overview<span>Tomorrow at a glance, and one line worked out in full</span></figcaption></figure></li>
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/01_plan.webp" aria-label="Enlarge screenshot: Headcount"><img src="assets/shots/01_plan.webp" width="1440" height="1000" alt="Headcount tab with chef's notes and a forecast chart" loading="lazy" decoding="async"></button><figcaption>Headcount<span>Forecast plus chef’s notes</span></figcaption></figure></li>
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/02_site_order.webp" aria-label="Enlarge screenshot: Kitchen order"><img src="assets/shots/02_site_order.webp" width="1440" height="1000" alt="Kitchen order tab listing products, quantities, packs and cost" loading="lazy" decoding="async"></button><figcaption>Kitchen order<span>Needed, in store, to buy, packs</span></figcaption></figure></li>
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/03_all_sites.webp" aria-label="Enlarge screenshot: All kitchens"><img src="assets/shots/03_all_sites.webp" width="1440" height="1000" alt="All kitchens tab with order values and spend by category" loading="lazy" decoding="async"></button><figcaption>All kitchens<span>Regional spend and largest lines</span></figcaption></figure></li>
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/04_sku_review.webp" aria-label="Enlarge screenshot: Name matching"><img src="assets/shots/04_sku_review.webp" width="1440" height="1000" alt="Name matching tab with a review queue for unmatched ingredients" loading="lazy" decoding="async"></button><figcaption>Name matching<span>Human-in-the-loop review</span></figcaption></figure></li>
-        <li class="reveal"><figure><button type="button" data-full="assets/shots/05_impact.webp" aria-label="Enlarge screenshot: Time saved"><img src="assets/shots/05_impact.webp" width="1440" height="1000" alt="Time saved tab with inputs and hours saved" loading="lazy" decoding="async"></button><figcaption>Time saved<span>Scales the pilot to any network</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/10_overview.webp" aria-label="Enlarge screenshot: Overview"><img src="assets/shots/10_overview.webp" width="1440" height="1000" alt="Overview page with order totals, the six-step daily loop and a worked order line" loading="lazy" decoding="async"></button><figcaption>Overview<span>Today’s order and the daily loop, every number with its math</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/11_cart.webp" aria-label="Enlarge screenshot: Cart & checkout"><img src="assets/shots/11_cart.webp" width="1440" height="1000" alt="Cart page with an editable cart and order totals" loading="lazy" decoding="async"></button><figcaption>Cart & checkout<span>Editable cart, supplier links, bulk file and deliveries</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/12_store.webp" aria-label="Enlarge screenshot: Demo store"><img src="assets/shots/12_store.webp" width="1440" height="1000" alt="Demo B2B store with the cart filled from today's order" loading="lazy" decoding="async"></button><figcaption>Demo store<span>The cart fills itself from the order</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/15_pos.webp" aria-label="Enlarge screenshot: POS live feed"><img src="assets/shots/15_pos.webp" width="1440" height="1000" alt="POS live feed page at 13:15 with covers, sales and stock used" loading="lazy" decoding="async"></button><figcaption>POS live feed<span>Sales through the day and the stock they use</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/13_data.webp" aria-label="Enlarge screenshot: Data sheets"><img src="assets/shots/13_data.webp" width="1440" height="1000" alt="Data sheets page showing the editable stock sheet" loading="lazy" decoding="async"></button><figcaption>Data sheets<span>Edit, upload or restore every sheet</span></figcaption></figure></li>
+        <li class="reveal"><figure><button type="button" data-full="assets/shots/14_orders.webp" aria-label="Enlarge screenshot: Kitchen order"><img src="assets/shots/14_orders.webp" width="1440" height="1000" alt="Kitchen order page listing products, quantities and cost" loading="lazy" decoding="async"></button><figcaption>Kitchen order<span>Every line, with the math one click away</span></figcaption></figure></li>
       </ul>
     </div>
   </section>
@@ -296,7 +425,7 @@
   <section class="block" id="choices">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><span class="kicker">09 · Design choices</span><h2>Deliberately boring where it matters.</h2></div>
+        <div><span class="kicker">12 · Design choices</span><h2>Deliberately boring where it matters.</h2></div>
         <p>The goal was a tool unit managers would actually use on a busy evening, which rules out anything they can’t explain to their boss.</p>
       </div>
       <div class="choices">
@@ -317,7 +446,7 @@
   <section class="block" id="run">
     <div class="wrap">
       <div class="sec-head reveal">
-        <div><span class="kicker">10 · Run it</span><h2>Four commands, no API key needed.</h2></div>
+        <div><span class="kicker">13 · Run it</span><h2>Four commands, no API key needed.</h2></div>
         <p>Clone <a href="https://github.com/abm22005-lgtm/autoindentsodexo">the repository</a>, then run these. Without a key, matching and note-reading run on rules and fuzzy matching. Add a Gemini or Claude key to <code>.env</code> to switch on the AI fallback.</p>
       </div>
       <div class="run">
@@ -348,9 +477,26 @@
 <footer class="foot">
   <div class="wrap foot-row">
     <p><strong>Built by Shivam Paymode</strong>, rebuilding a procurement-digitization pilot from a Growth &amp; Consulting internship at Sodexo India.</p>
-    <p>All data is synthetic: site names, prices, headcounts and stock are simulated. This is not an official Sodexo or Zomato/Hyperpure product.</p>
+    <p>All data is synthetic: site names, prices, headcounts and stock are simulated. This is not an official Sodexo, Zomato/Hyperpure or Petpooja product.</p>
   </div>
 </footer>
+
+<dialog class="drawer" id="explain" aria-labelledby="ex-title">
+  <div class="drawer-head">
+    <span class="kicker">Show the math</span>
+    <button class="icon-btn" type="button" id="ex-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <h2 id="ex-title">Order value</h2>
+  <p class="ex-value num" id="ex-value"></p>
+  <p id="ex-what"></p>
+  <h3>Formula</h3>
+  <code class="formula" id="ex-formula"></code>
+  <div id="ex-src-wrap"><h3>Comes from</h3><div class="ex-sources" id="ex-sources"></div></div>
+  <div class="ex-actions">
+    <a class="btn btn-primary" id="ex-see" href="#math">See It on This Page <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+  <p class="fine" id="ex-app"></p>
+</dialog>
 
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged screenshot">
   <button class="icon-btn close" type="button" id="lb-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
