@@ -1,5 +1,7 @@
 # 🥬 AI Grocery Ordering for Institutional Site Kitchens
 
+**Live case study:** https://abm22005-lgtm.github.io/autoindentsodexo/
+
 Auto-generates the daily / weekly grocery indent for contract-catering site kitchens and maps it to a B2B supplier catalog (Hyperpure-style SKUs). It turns a manual, chef-by-chef ordering routine into a draft the unit manager only has to **review and approve**.
 
 > **Context:** This rebuilds a procurement-digitization pilot from my internship (Growth/Consulting) at Sodexo India.
