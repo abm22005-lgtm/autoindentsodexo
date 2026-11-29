@@ -260,16 +260,53 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <div><span class="kicker">07 · The cart</span><h2>The cart fills itself. You check it and send it.</h2></div>
-        <p>Every order line becomes a cart line at the supplier’s pack size. Change any quantity and the total updates. Then send it: a bulk-upload file, a WhatsApp message, or one click per item into the supplier’s own search.</p>
+        <p>Two buckets from the same engine. The bulk order is the kitchen’s full order at supplier pack sizes. The trial basket is a small, real cart of 12 items in household packs, linked to the exact products on Blinkit.</p>
       </div>
-      <div class="panel reveal">
+      <div class="bucket-toggle reveal" role="group" aria-label="Choose a bucket">
+        <button class="bucket" type="button" data-bucket="bulk" aria-pressed="true"><svg aria-hidden="true"><use href="#i-box"/></svg><span><strong>Bulk order</strong><small>Full kitchen order, supplier packs</small></span></button>
+        <button class="bucket" type="button" data-bucket="trial" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cart"/></svg><span><strong>Trial basket</strong><small>12 items, real Blinkit products</small></span></button>
+      </div>
+      <div class="panel reveal" id="bucket-trial" hidden>
+        <div class="cart-top">
+          <div class="field">
+            <label for="tb-people">People</label>
+            <span class="stepper big"><button type="button" data-tbd="-5" aria-label="Five fewer people">−</button><input type="number" id="tb-people" name="people" min="5" max="300" step="5" value="20" inputmode="numeric" autocomplete="off"><button type="button" data-tbd="5" aria-label="Five more people">+</button></span>
+            <span class="hint" id="tb-note">For one day of the menu</span>
+          </div>
+          <div class="cart-sum" aria-live="polite">
+            <div><span class="label">Items</span><strong class="num" id="tb-n">12</strong></div>
+            <div><span class="label">Basket total</span><strong class="num" id="tb-total">₹0</strong></div>
+            <div><span class="label">Premium over bulk</span><strong class="num" id="tb-prem">+0%</strong></div>
+            <button class="math-btn" type="button" data-explain="trial_total" data-from="#tb-total"><svg aria-hidden="true"><use href="#i-info"/></svg>How the total works</button> <button class="math-btn" type="button" data-explain="premium" data-from="#tb-prem"><svg aria-hidden="true"><use href="#i-info"/></svg>Why the premium</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="cart-table trial-table">
+            <caption class="visually-hidden">Trial basket lines with editable pack quantities and links to each product</caption>
+            <thead><tr><th scope="col">Product</th><th scope="col">Pack</th><th scope="col">Packs</th><th scope="col" class="r">Price</th><th scope="col" class="r">Total</th><th scope="col">Buy it</th></tr></thead>
+            <tbody id="tb-rows"></tbody>
+          </table>
+        </div>
+        <div class="cart-actions">
+          <button class="btn btn-primary" type="button" id="tb-copy">Copy Checklist</button>
+          <button class="btn btn-ghost" type="button" id="tb-csv"><svg aria-hidden="true"><use href="#i-download"/></svg> Download Basket</button>
+          <button class="btn btn-ghost" type="button" id="tb-reset" hidden>Reset to the Draft</button>
+        </div>
+        <ol class="steps-mini">
+          <li>Open Blinkit, set the location to <strong id="tb-loc">Hinjewadi</strong> and log in.</li>
+          <li>Open each product with its <em>Open</em> link and add the packs shown.</li>
+          <li>Check the cart total is close to <strong id="tb-total2">₹0</strong>, then review and pay in the app.</li>
+        </ol>
+        <p class="fine" id="tb-fine"></p>
+      </div>
+      <div class="panel reveal" id="bucket-bulk">
         <div class="cart-top">
           <div class="field"><label for="cart-site">Kitchen</label><select id="cart-site" name="cart-kitchen" autocomplete="off"></select></div>
           <div class="cart-sum" aria-live="polite">
             <div><span class="label">Products</span><strong class="num" id="cart-n">39</strong></div>
             <div><span class="label">Packs</span><strong class="num" id="cart-packs">0</strong></div>
             <div><span class="label">Total</span><strong class="num" id="cart-total">₹0</strong></div>
-            <button class="math-btn" type="button" data-explain="packs"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button>
+            <button class="math-btn" type="button" data-explain="packs" data-from="#cart-packs"><svg aria-hidden="true"><use href="#i-info"/></svg>Show the math</button>
           </div>
         </div>
         <div class="table-wrap">

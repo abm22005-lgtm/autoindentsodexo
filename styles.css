@@ -494,3 +494,26 @@ dialog.drawer .formula { display: block; white-space: normal; line-height: 1.6; 
   .cart-table td:nth-child(6) { grid-column: 1 / -1; }
   .cart-sum { gap: 8px 24px; }
 }
+
+/* ------------------------------------------------------------------ buckets */
+.bucket-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; max-width: 640px; }
+.bucket { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.bucket:hover { border-color: var(--ink); }
+.bucket svg { width: 22px; height: 22px; flex: none; color: var(--muted); }
+.bucket strong { display: block; font-size: 1rem; }
+.bucket small { display: block; color: var(--muted); font-size: .82rem; }
+.bucket[aria-pressed="true"] { border-color: var(--leaf); background: var(--leaf-soft); box-shadow: inset 0 0 0 1px var(--leaf); }
+.bucket[aria-pressed="true"] svg { color: var(--leaf); }
+.panel[hidden] { display: none; }
+.stepper.big { margin-top: 2px; }
+.stepper.big input { width: 4.4rem; height: 44px; }
+.stepper.big button { width: 44px; height: 44px; }
+.field .hint { margin-top: 2px; }
+.buy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--leaf); color: var(--on-leaf); font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease; }
+.buy-link:hover { background: color-mix(in srgb, var(--leaf) 86%, var(--ink)); color: var(--on-leaf); }
+.buy-link svg { width: 14px; height: 14px; }
+.trial-table .prem { display: inline-block; margin-left: 6px; font-size: .75rem; font-weight: 600; color: var(--turmeric); }
+.steps-mini { margin: 20px 0 0; padding-left: 1.2rem; color: var(--ink); display: grid; gap: 6px; font-size: .95rem; }
+@media (max-width: 520px) { .bucket-toggle { grid-template-columns: 1fr; } }
+
+.cart-table td.num { white-space: nowrap; }
