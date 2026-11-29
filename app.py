@@ -1,7 +1,9 @@
 """
-Streamlit front-end for site chefs / unit managers.
-    streamlit run app.py
+Streamlit front-end for site chefs and unit managers.
+    python -m streamlit run app.py
 """
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -10,12 +12,87 @@ from src import llm
 from src.chef_instructions import adjustments_frame, parse_instructions
 from src.config import DRY_COVER_DAYS, PERISHABLE_COVER_DAYS
 from src.data_loader import load_data
-from src.exporters import ORDER_COLS, cart_csv, excel_bytes, whatsapp_text
+from src.exporters import cart_csv, excel_bytes, whatsapp_text
 from src.forecast import backtest
 from src.order_engine import build_orders
 from src.sku_matcher import SkuMatcher, save_alias
 
-st.set_page_config(page_title="AI Grocery Ordering – Site Kitchens", page_icon="🥬", layout="wide")
+STATIC = Path(__file__).parent / "static"
+st.set_page_config(page_title="Auto-Indent · Tomorrow's grocery order", page_icon=str(STATIC / "logo-icon.svg"),
+                   layout="wide", initial_sidebar_state="collapsed")
+st.logo(str(STATIC / "logo.svg"), icon_image=str(STATIC / "logo-icon.svg"), size="large")
+
+# ---------------------------------------------------------------- design tokens
+INK, LEAF, SAGE, LINE, MUTED, TURMERIC, CHILI = (
+    "#17231C", "#2E6B45", "#F0F3EE", "#DCE2D8", "#55635A", "#B7861A", "#A63D28")
+
+st.html(f"""
+<style>
+  .lede {{ color: {MUTED}; font-size: 1.06rem; line-height: 1.6; margin: -.4rem 0 .6rem; max-width: 72ch; }}
+  .note {{ color: {MUTED}; font-size: .92rem; max-width: 72ch; margin: -.25rem 0 1rem; }}
+
+  /* the calculation chain: the one bold element */
+  .chain {{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid {INK};
+            margin: .25rem 0 1.25rem; font-variant-numeric: tabular-nums; }}
+  .step {{ padding: .9rem .9rem .2rem 0; border-right: 1px solid {LINE}; margin-right: .9rem; }}
+  .step:last-child {{ border-right: none; }}
+  .op {{ color: {LEAF}; font-weight: 700; font-size: 1.05rem; display: block; height: 1.3rem; }}
+  .val {{ font-size: 1.85rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; display: block;
+          overflow-wrap: anywhere; }}
+  .step.result .val {{ color: {LEAF}; }}
+  .lbl {{ color: {MUTED}; font-size: .86rem; line-height: 1.35; display: block; margin-top: .35rem; }}
+  @media (max-width: 900px) {{
+    .chain {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+    .step {{ border-right: none; border-bottom: 1px solid {LINE}; }}
+  }}
+  .compare h4 {{ font-size: 1rem; margin-bottom: .3rem; }}
+  .compare ul {{ padding-left: 1.1rem; color: {INK}; }}
+  .compare li {{ margin-bottom: .3rem; }}
+  .pill {{ display:inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .8rem;
+           background: #F6EDD8; color: #7A5A0E; }}
+</style>
+""")
+
+
+# ---------------------------------------------------------------- helpers
+def inr(x: float) -> str:
+    x = float(x)
+    if x >= 1e7:
+        return f"₹{x / 1e7:.2f} Cr"
+    if x >= 1e5:
+        return f"₹{x / 1e5:.2f} lakh"
+    return f"₹{x:,.0f}"
+
+
+def qty_txt(q: float, unit: str) -> str:
+    def trim(v):
+        return f"{v:,.1f}".removesuffix(".0")
+    if unit == "g":
+        return f"{trim(q / 1000)} kg" if q >= 1000 else f"{q:,.0f} g"
+    if unit == "ml":
+        return f"{trim(q / 1000)} L" if q >= 1000 else f"{q:,.0f} ml"
+    return f"{q:,.0f} pcs"
+
+
+def day(d) -> str:
+    """'Mon 30 Nov' without the %-d directive (not supported on Windows)."""
+    return f"{d:%a} {d.day} {d:%b}"
+
+
+def note(text: str):
+    st.markdown(f"<p class='note'>{text}</p>", unsafe_allow_html=True)
+
+
+def style_fig(fig, height=320):
+    fig.update_layout(
+        height=height, margin=dict(l=0, r=0, t=8, b=0), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Schibsted Grotesk, sans-serif", color=INK, size=13),
+        legend=dict(title=None, orientation="h", y=1.08, x=0),
+        hoverlabel=dict(font_family="Schibsted Grotesk, sans-serif"),
+    )
+    fig.update_xaxes(showgrid=False, linecolor=LINE, ticks="", title=None)
+    fig.update_yaxes(gridcolor="#E9EEE7", zeroline=False, linecolor=LINE, ticks="")
+    return fig
 
 
 @st.cache_data
@@ -31,215 +108,324 @@ def get_matcher(_aliases_len: int):
 
 data = get_data()
 matcher = get_matcher(len(data.aliases))
+SITE_NAME = dict(zip(data.sites["site_id"], data.sites["site_name"]))
+site_fmt = lambda s: f"{s}  {SITE_NAME.get(s, 'All kitchens')}"  # noqa: E731
 
-# ---------------------------------------------------------------- sidebar
-st.sidebar.header("Order settings")
-order_date = pd.Timestamp(st.sidebar.date_input("Order date", pd.Timestamp("2026-11-29")))
-scope_label = st.sidebar.radio(
-    "Indent type", ["Daily perishables", "Weekly dry stores", "Both"], index=2,
-    help="Perishables (veg, dairy, meat) are ordered daily; staples/spices weekly.",
-)
-scope = {"Daily perishables": "perishable", "Weekly dry stores": "dry", "Both": "both"}[scope_label]
-perishable_days = st.sidebar.slider("Perishable cover (days)", 1, 3, PERISHABLE_COVER_DAYS)
-dry_days = st.sidebar.slider("Dry stores cover (days)", 3, 14, DRY_COVER_DAYS)
-site_options = data.sites["site_id"] + " · " + data.sites["site_name"]
-chosen = st.sidebar.multiselect("Sites", site_options.tolist(), default=site_options.tolist())
-site_ids = [c.split(" · ")[0] for c in chosen] or data.sites["site_id"].tolist()
+# ---------------------------------------------------------------- sidebar: advanced only
+with st.sidebar:
+    st.subheader("Advanced", icon=":material/tune:")
+    perishable_days = st.slider("Days covered by a fresh order", 1, 3, PERISHABLE_COVER_DAYS,
+                                help="Vegetables, dairy, meat and eggs are ordered every day or two.")
+    dry_days = st.slider("Days covered by a dry-stores order", 3, 14, DRY_COVER_DAYS,
+                         help="Atta, rice, dal, spices and oil are topped up once a week.")
+    st.divider()
+    if llm.available():
+        st.caption(f"AI fallback is on ({llm.provider()}).")
+    else:
+        st.caption("AI fallback is off. Matching and note-reading run on built-in rules. "
+                   "Add a Gemini or Claude key to `.env` to turn it on.")
 
-st.sidebar.divider()
-if llm.available():
-    st.sidebar.success(f"AI fallback: ON ({llm.provider()})")
-else:
-    st.sidebar.info("AI fallback: OFF – rules + fuzzy matching only.\nSet GEMINI_API_KEY or ANTHROPIC_API_KEY to enable.")
+# ---------------------------------------------------------------- header + global controls
+with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+    st.badge("Sodexo India pilot rebuild", icon=":material/restaurant:", color="green")
+    st.badge("Synthetic data", icon=":material/science:", color="gray")
+    st.badge("AI fallback on" if llm.available() else "Rules only", icon=":material/auto_awesome:",
+             color="violet" if llm.available() else "gray")
+st.title("Tomorrow's grocery order")
+lede_slot = st.empty()
+h1, h2, _ = st.columns([1, 1.4, 2.6], vertical_alignment="bottom")
+order_date = pd.Timestamp(h1.date_input("Order placed on", pd.Timestamp("2026-11-29"), format="DD/MM/YYYY"))
+scope_choice = h2.segmented_control("What to order", ["Fresh", "Dry stores", "Both"], default="Both",
+                                    help="Fresh: vegetables, dairy, meat. Dry stores: staples, spices, oil.")
+scope = {"Fresh": "perishable", "Dry stores": "dry"}.get(scope_choice or "Both", "both")
 
-# ---------------------------------------------------------------- header
-st.title("🥬 AI Grocery Ordering for Site Kitchens")
-st.caption(
-    "Forecast headcount → explode cycle menu → map ingredients to Hyperpure SKUs → net of stock → "
-    "round to pack size → ready-to-place order. **Demo on synthetic data.**"
-)
-
-tab_plan, tab_order, tab_all, tab_review, tab_impact, tab_how = st.tabs(
-    ["① Plan & chef notes", "② Site order", "③ All sites", "④ SKU review", "⑤ Impact", "ℹ️ How it works"]
-)
-
-# ---------------------------------------------------------------- chef notes (needed before compute)
 window = [order_date + pd.Timedelta(days=i) for i in range(1, max(perishable_days, dry_days) + 1)]
-with tab_plan:
-    st.subheader("Chef / unit-manager notes")
-    st.caption("Plain language, one per line. Example: `add 120 pax lunch friday S05`, `site 2 closed saturday`, `S01 reduce 15% thursday`")
-    notes = st.text_area(
-        "Notes", height=120, label_visibility="collapsed",
-        value="add 120 pax lunch friday S05\nS03 event +200 on wed\nsite 2 closed saturday",
-    )
+DEFAULT_NOTES = "add 120 pax lunch friday S05\nS03 event +200 on wed\nsite 2 closed saturday"
+notes = st.session_state.get("notes", DEFAULT_NOTES)
 adjs, unparsed = parse_instructions(notes, window, order_date)
+res = build_orders(data, order_date, adjustments=adjs, perishable_days=perishable_days,
+                   dry_days=dry_days, matcher=matcher, scope=scope)
+delivery = res.window[0]
+total_value = res.summary["order_value_inr"].sum()
+total_pax = int(res.summary["pax_tomorrow"].sum())
 
-res = build_orders(
-    data, order_date, site_ids=site_ids, adjustments=adjs,
-    perishable_days=perishable_days, dry_days=dry_days, matcher=matcher, scope=scope,
+lede_slot.markdown(
+    f"<p class='lede'>Each cafeteria kitchen needs its groceries ordered every evening. This tool works out the "
+    f"order from tomorrow's headcount, the menu and the store room. Delivery on "
+    f"<b>{delivery:%A} {delivery.day} {delivery:%B}</b> for {len(res.summary)} kitchens.</p>",
+    unsafe_allow_html=True,
 )
+tab_over, tab_head, tab_kitchen, tab_all, tab_names, tab_time = st.tabs(
+    [":material/dashboard: Overview", ":material/groups: Headcount", ":material/shopping_cart: Kitchen order",
+     ":material/storefront: All kitchens", ":material/link: Name matching", ":material/schedule: Time saved"])
 
-# ---------------------------------------------------------------- tab 1
-with tab_plan:
-    if adjs:
-        st.dataframe(
-            adjustments_frame(adjs).assign(date=lambda d: d["date"].dt.date),
-            hide_index=True, width="stretch",
-        )
-    for u in unparsed:
-        st.warning(f"Couldn't understand: “{u}” – rephrase with a number, a day and a site.")
 
-    st.subheader("Headcount forecast")
-    c1, c2 = st.columns([1, 3])
-    site_fc = c1.selectbox("Site", res.summary["site_id"] + " · " + res.summary["site_name"], key="fc_site")
-    sid = site_fc.split(" · ")[0]
-    hist = data.headcount[data.headcount["site_id"] == sid][["date", "pax"]].assign(series="Actual")
-    fc = res.day_pax[res.day_pax["site_id"] == sid]
-    plot_df = pd.concat([
-        hist.tail(28),
-        fc[["date", "forecast_pax"]].rename(columns={"forecast_pax": "pax"}).assign(series="Forecast"),
-        fc[["date", "adjusted_pax"]].rename(columns={"adjusted_pax": "pax"}).assign(series="After chef notes"),
-    ])
-    fig = px.line(plot_df, x="date", y="pax", color="series", line_dash="series", markers=True, height=320,
-                  line_dash_map={"Actual": "solid", "Forecast": "dot", "After chef notes": "solid"})
-    fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), legend_title=None)
-    c2.plotly_chart(fig, width="stretch")
+def chain_for(site_id: str, sku_name: str):
+    """Render the six-step calculation for one order line."""
+    o = res.order[(res.order["site_id"] == site_id) & (res.order["sku_name"] == sku_name)]
+    if o.empty:
+        st.write("Nothing to order for this product.")
+        return None
+    line = o.iloc[0]
+    ings = line["ingredients"].split(", ")
+    last_day = order_date + pd.Timedelta(days=int(line["cover_days"]))
+    mp = res.meal_pax[(res.meal_pax["site_id"] == site_id) & (res.meal_pax["date"] <= last_day)].copy()
+    mp["dow"] = mp["date"].dt.day_of_week
+    det = (mp.merge(data.menu, on=["dow", "meal"])
+             .merge(data.recipes[data.recipes["ingredient"].isin(ings)], on="dish"))
+    det["plates"] = (det["pax"] * det["share"]).round().astype(int)
+    det["total"] = det["plates"] * det["qty_per_portion"]
+    u = line["pack_unit"]
+    days = int(line["cover_days"])
+    steps = [
+        ("", f"{det['plates'].sum():,}", f"plates over the next {days} day{'s' if days > 1 else ''} use it"),
+        ("×", qty_txt(line["required_qty"], u), "needed, at the recipe's quantity per plate"),
+        ("+", f"{line['buffer_pct']:.0%}", f"for trimming and spillage, {qty_txt(line['gross_qty'], u)} in all"),
+        ("−", qty_txt(line["on_hand_qty"], u), "already in the store room"),
+        ("÷", f"{int(line['packs_to_order'])} packs", f"of {qty_txt(line['pack_size'], u)}, always rounded up"),
+        ("=", inr(line["line_value_inr"]), f"at ₹{int(line['price_inr'])} a pack"),
+    ]
+    html = "<div class='chain'>" + "".join(
+        f"<div class='step{' result' if i == len(steps) - 1 else ''}'><span class='op'>{op}</span>"
+        f"<span class='val'>{val}</span><span class='lbl'>{lbl}</span></div>"
+        for i, (op, val, lbl) in enumerate(steps)) + "</div>"
+    st.html(html)
+    return det, u
 
-    with st.expander("Forecast accuracy (walk-forward backtest, last 2 weeks)"):
-        bt = backtest(data.headcount)
-        st.dataframe(bt, hide_index=True)
-        st.caption(
-            f"Avg MAPE – model: **{bt['mape_model_pct'].mean():.1f}%** vs naive 'same day last week': "
-            f"**{bt['mape_naive_pct'].mean():.1f}%**"
-        )
 
-# ---------------------------------------------------------------- tab 2
-with tab_order:
-    pick = st.selectbox("Site", res.summary["site_id"] + " · " + res.summary["site_name"], key="order_site")
-    sid = pick.split(" · ")[0]
+# ================================================================ Overview
+with tab_over:
+    m = st.columns(4)
+    m[0].metric("Kitchens", len(res.summary), border=True)
+    m[1].metric("People expected tomorrow", f"{total_pax:,}", border=True)
+    m[2].metric("Products to order", f"{int(res.summary['order_lines'].sum()):,}", border=True)
+    m[3].metric("Order value", inr(total_value), border=True)
+
+    st.subheader("How one line of the order is worked out", icon=":material/calculate:")
+    c1, c2, _ = st.columns([1.3, 1.3, 2])
+    ov_site = c1.selectbox("Kitchen", res.summary["site_id"], format_func=site_fmt, key="ov_site")
+    prods = res.order.loc[res.order["site_id"] == ov_site, "sku_name"].tolist()
+    ov_prod = c2.selectbox("Product", prods, key="ov_prod",
+                           index=next((i for i, p in enumerate(prods) if p.startswith("Onion")), 0))
+    chain_for(ov_site, ov_prod)
+
+    st.subheader("What changes for the chef", icon=":material/compare_arrows:")
+    a, b = st.columns(2, gap="medium")
+    a.container(border=True, height="stretch").html("""<div class='compare'><h4>By hand, every evening</h4><ul>
+        <li>Guess tomorrow's headcount from memory</li>
+        <li>Multiply the menu by recipe quantities in a notebook</li>
+        <li>Walk the store room to see what is left</li>
+        <li>Type each item into the supplier app, translating <i>pyaz</i> into “Onion 1 kg”</li></ul></div>""")
+    b.container(border=True, height="stretch").html("""<div class='compare'><h4>With this tool</h4><ul>
+        <li>Headcount is forecast from the last four weeks, and the chef adds notes for events</li>
+        <li>Quantities come straight from the menu and recipes</li>
+        <li>Stock is subtracted and packs are rounded up</li>
+        <li>The chef checks the draft and sends it on WhatsApp or as a cart file</li></ul></div>""")
+
+# ================================================================ Headcount
+with tab_head:
+    st.subheader("How many people will eat", icon=":material/groups:")
+    note("The forecast averages the same weekday over the last four weeks, ignoring the busiest and quietest day. "
+         "Chefs add what the history can't know, in plain words.")
+    left, right = st.columns([1, 2], gap="large")
+    with left:
+        st.text_area("Chef's notes, one per line", value=DEFAULT_NOTES, key="notes", height=150,
+                     help="For example: S01 closed tomorrow, S04 add 50 lunch monday, S06 reduce 10% friday")
+        if adjs:
+            a = adjustments_frame(adjs)
+            change = []
+            for act, v in zip(a["action"], a["value"]):
+                change.append({"closed": "Closed", "add": f"{v:+.0f} people", "pct": f"{v:+.0f}%",
+                               "set": f"{v:.0f} people"}[act])
+            st.dataframe(pd.DataFrame({
+                "Kitchen": a["site_id"], "Day": a["date"].map(day),
+                "Meal": a["meal"].fillna("All meals"), "Change": change,
+            }), hide_index=True, width="stretch")
+        for u in unparsed:
+            st.warning(f"“{u}” wasn't understood. Give a kitchen, a day and a number, or the word closed.",
+                       icon=":material/help:")
+    with right:
+        sid = st.selectbox("Kitchen", res.summary["site_id"], format_func=site_fmt, key="fc_site")
+        fc = res.day_pax[res.day_pax["site_id"] == sid]
+        hist = data.headcount[data.headcount["site_id"] == sid][["date", "pax"]].tail(28).assign(series="Last 4 weeks")
+        plot_df = pd.concat([
+            hist,
+            fc[["date", "forecast_pax"]].rename(columns={"forecast_pax": "pax"}).assign(series="Forecast"),
+            fc[["date", "adjusted_pax"]].rename(columns={"adjusted_pax": "pax"}).assign(series="With chef's notes"),
+        ])
+        fig = px.line(plot_df, x="date", y="pax", color="series", line_dash="series", markers=True,
+                      labels={"pax": "People"},
+                      color_discrete_map={"Last 4 weeks": "#9AA89F", "Forecast": INK, "With chef's notes": LEAF},
+                      line_dash_map={"Last 4 weeks": "solid", "Forecast": "dot", "With chef's notes": "solid"})
+        fig.update_traces(marker_size=5)
+        st.plotly_chart(style_fig(fig, 340), width="stretch")
+
+    bt = backtest(data.headcount)
+    with st.expander(f"Forecast accuracy: off by {bt['mape_model_pct'].mean():.1f}% on average", icon=":material/query_stats:"):
+        note(f"Tested on the last two weeks of history. Copying last week's number would be off by "
+             f"{bt['mape_naive_pct'].mean():.1f}%.")
+        st.dataframe(bt, hide_index=True, width="content", column_config={
+            "site_id": "Kitchen",
+            "mape_model_pct": st.column_config.NumberColumn("This forecast", format="%.1f%%"),
+            "mape_naive_pct": st.column_config.NumberColumn("Same as last week", format="%.1f%%"),
+        })
+
+# ================================================================ Kitchen order
+with tab_kitchen:
+    k1, _ = st.columns([1.3, 3])
+    sid = k1.selectbox("Kitchen", res.summary["site_id"], format_func=site_fmt, key="order_site")
     s = res.summary[res.summary["site_id"] == sid].iloc[0]
     o = res.order[res.order["site_id"] == sid]
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Delivery", f"{res.window[0]:%a %d %b}")
-    m2.metric("Pax tomorrow", f"{int(s['pax_tomorrow']):,}")
-    m3.metric("Order lines", int(s["order_lines"]))
-    m4.metric("Order value", f"₹{s['order_value_inr']:,.0f}")
+    m = st.columns(4)
+    m[0].metric("Delivery", day(delivery), border=True)
+    m[1].metric("People tomorrow", f"{int(s['pax_tomorrow']):,}", border=True)
+    m[2].metric("Products", int(s["order_lines"]), border=True)
+    m[3].metric("Order value", inr(s["order_value_inr"]), border=True)
     if s["below_min_order"]:
-        st.warning(f"Below minimum order value (₹{s['min_order_value_inr']:,.0f}). Club with the next indent.")
+        st.warning(f"This order is under the supplier's minimum of {inr(s['min_order_value_inr'])}. "
+                   "Add it to the next order.", icon=":material/warning:")
 
     big = o["pack_unit"].isin(["g", "ml"])
     div = big.map({True: 1000, False: 1})
-    show = pd.DataFrame({
-        "Category": o["category"],
-        "Hyperpure SKU": o["sku_name"],
-        "Chef's name": o["ingredients"],
-        "Unit": o["pack_unit"].map({"g": "kg", "ml": "L", "pcs": "pcs"}),
-        "Need": (o["required_qty"] / div).round(1),
-        "Buffer": (o["buffer_pct"] * 100).round(0).astype(int).astype(str) + "%",
-        "In stock": (o["on_hand_qty"] / div).round(1),
-        "To buy": (o["net_qty"] / div).round(1),
-        "Packs": o["packs_to_order"],
-        "₹/pack": o["price_inr"],
-        "Value ₹": o["line_value_inr"],
-        "Matched by": o["match_method"],
+    unit = o["pack_unit"].map({"g": "kg", "ml": "L", "pcs": "pcs"})
+    table = pd.DataFrame({
+        "Product": o["sku_name"], "Chef's name": o["ingredients"], "Type": o["category"], "Unit": unit,
+        "Needed": o["required_qty"] / div, "In store": o["on_hand_qty"] / div, "To buy": o["net_qty"] / div,
+        "Packs": o["packs_to_order"], "Cost": o["line_value_inr"],
     })
-    st.dataframe(show, hide_index=True, width="stretch", height=420)
+    st.dataframe(table, hide_index=True, width="stretch", height=420, column_config={
+        "Needed": st.column_config.NumberColumn(format="%.1f", help="For the coming days' menu, before buffer"),
+        "In store": st.column_config.NumberColumn(format="%.1f"),
+        "To buy": st.column_config.NumberColumn(format="%.1f", help="Needed + trimming buffer − in store"),
+        "Packs": st.column_config.NumberColumn(help="Supplier packs, rounded up"),
+        "Cost": st.column_config.NumberColumn("Cost (₹)", format="localized"),
+    })
 
-    c1, c2 = st.columns([3, 2])
+    st.subheader("Check any line", icon=":material/calculate:")
+    prods = o["sku_name"].tolist()
+    pc, _ = st.columns([1.3, 3])
+    pick = pc.selectbox("Product", prods, key="ko_prod",
+                        index=next((i for i, p in enumerate(prods) if p.startswith("Onion")), 0))
+    out = chain_for(sid, pick)
+    if out is not None:
+        det, u = out
+        with st.expander("Day-by-day breakdown", icon=":material/calendar_month:"):
+            st.dataframe(pd.DataFrame({
+                "Day": det["date"].map(day), "Meal": det["meal"], "Dish": det["dish"],
+                "Plates": det["plates"], "Per plate": det["qty_per_portion"].astype(str) + " " + det["unit"],
+                "Total": [qty_txt(q, u) for q in det["total"]],
+            }), hide_index=True, width="stretch")
+
+    st.subheader("Send the order", icon=":material/send:")
+    c1, c2 = st.columns([3, 2], gap="large")
     with c1:
-        st.markdown("**WhatsApp-ready indent**")
-        st.code(whatsapp_text(res, sid), language=None)
+        st.code(whatsapp_text(res, sid), language=None, height=300)
+        st.caption("Copy with the icon at the top right of the box and paste into WhatsApp.")
     with c2:
-        st.markdown("**Downloads**")
-        st.download_button("Hyperpure cart (CSV)", cart_csv(res, sid), f"cart_{sid}_{order_date:%Y%m%d}.csv", "text/csv")
-        st.download_button(
-            "Full workbook – all sites (Excel)", excel_bytes(res), f"orders_{order_date:%Y%m%d}.xlsx",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )
+        st.download_button("Download supplier cart (CSV)", cart_csv(res, sid),
+                           f"cart_{sid}_{order_date:%Y%m%d}.csv", "text/csv",
+                           icon=":material/download:", width="stretch")
+        st.download_button("Download report for all kitchens (Excel)", excel_bytes(res),
+                           f"orders_{order_date:%Y%m%d}.xlsx",
+                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                           icon=":material/table_view:", width="stretch")
 
-# ---------------------------------------------------------------- tab 3
+# ================================================================ All kitchens
 with tab_all:
-    t = res.summary.copy()
-    a1, a2, a3 = st.columns(3)
-    a1.metric("Sites", len(t))
-    a2.metric("Total order value", f"₹{t['order_value_inr'].sum():,.0f}")
-    a3.metric("Order lines", int(t["order_lines"].sum()))
-    st.dataframe(t, hide_index=True, width="stretch")
-    spend = res.order.groupby("category", as_index=False)["line_value_inr"].sum().sort_values("line_value_inr")
-    fig = px.bar(spend, x="line_value_inr", y="category", orientation="h", height=340,
-                 labels={"line_value_inr": "Order value (₹)", "category": ""})
-    fig.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-    st.plotly_chart(fig, width="stretch")
-    st.markdown("**Consolidated by SKU** (for a central buyer / price negotiation)")
-    cons = (res.order.groupby(["category", "sku_name"], as_index=False)
-            .agg(packs=("packs_to_order", "sum"), value_inr=("line_value_inr", "sum"), sites=("site_id", "nunique"))
-            .sort_values("value_inr", ascending=False))
-    st.dataframe(cons, hide_index=True, width="stretch")
+    st.subheader("Every kitchen's order", icon=":material/storefront:")
+    note("The regional view. Combined quantities help when negotiating prices with the supplier.")
+    t = res.summary.sort_values("order_value_inr", ascending=False)
+    st.dataframe(pd.DataFrame({
+        "Kitchen": t["site_id"], "Name": t["site_name"], "People tomorrow": t["pax_tomorrow"],
+        "Products": t["order_lines"], "Order value": t["order_value_inr"],
+        "Status": t["below_min_order"].map({True: "Under supplier minimum", False: "Ready to send"}),
+    }), hide_index=True, width="stretch", column_config={
+        "Order value": st.column_config.ProgressColumn(
+            "Order value (₹)", format="localized", min_value=0, max_value=float(t["order_value_inr"].max()), color=LEAF),
+    })
 
-# ---------------------------------------------------------------- tab 4
-with tab_review:
-    st.subheader("Ingredient → SKU mapping")
-    st.caption("Exact alias → fuzzy match → AI (if key set) → human review. Approvals are saved and reused next time.")
-    mp = res.mapping
-    counts = mp["method"].value_counts()
-    cols = st.columns(4)
-    labels = {"alias": "Exact alias", "fuzzy": "Fuzzy match", "llm": "AI match", "review": "Needs review"}
-    for col, method in zip(cols, labels):
-        col.metric(labels[method], int(counts.get(method, 0)))
+    c1, c2 = st.columns([3, 2], gap="large")
+    with c1:
+        st.markdown("**Spend by product type**")
+        spend = res.order.groupby("category", as_index=False)["line_value_inr"].sum().sort_values("line_value_inr")
+        spend["label"] = spend["line_value_inr"].map(inr)
+        fig = px.bar(spend, x="line_value_inr", y="category", orientation="h", text="label",
+                     color_discrete_sequence=[LEAF])
+        fig.update_traces(textposition="outside", cliponaxis=False)
+        fig.update_xaxes(visible=False, range=[0, spend["line_value_inr"].max() * 1.22])
+        fig.update_yaxes(title=None, showgrid=False)
+        st.plotly_chart(style_fig(fig, 330), width="stretch")
+    with c2:
+        st.markdown("**Largest combined lines**")
+        cons = (res.order.groupby("sku_name", as_index=False)
+                .agg(packs=("packs_to_order", "sum"), value=("line_value_inr", "sum"))
+                .sort_values("value", ascending=False).head(10))
+        st.dataframe(cons, hide_index=True, width="stretch", column_config={
+            "sku_name": "Product", "packs": "Packs",
+            "value": st.column_config.NumberColumn("Value (₹)", format="localized"),
+        })
+
+# ================================================================ Name matching
+with tab_names:
+    st.subheader("Matching chefs' names to supplier products", icon=":material/link:")
+    note("Chefs write pyaz, tur dal and kadi patta. The tool translates these into the supplier's catalogue. "
+         "When it isn't sure, it asks here instead of guessing, and remembers your answer.")
+    counts = res.mapping["method"].value_counts()
+    m = st.columns(4)
+    m[0].metric("Known names", int(counts.get("alias", 0)),
+                help="Already in the dictionary, e.g. pyaz is Onion", border=True)
+    m[1].metric("Matched by spelling", int(counts.get("fuzzy", 0)),
+                help="e.g. sona masuri rice matched to Sona Masoori Rice", border=True)
+    m[2].metric("Matched by AI", int(counts.get("llm", 0)), help="Only when the AI fallback is on", border=True)
+    m[3].metric("Waiting for you", int(counts.get("review", 0)), border=True)
 
     if len(res.review):
-        st.markdown("**Needs a human decision**")
+        options = ["Not sold by this supplier, buy locally"] + (
+            data.catalog["sku_id"] + "  " + data.catalog["sku_name"]).tolist()
         for r in res.review.itertuples():
             with st.container(border=True):
-                qty = f"{r.total_qty / 1000:,.1f} {'kg' if r.unit == 'g' else 'L'}" if r.unit in ("g", "ml") else f"{r.total_qty:,.0f} {r.unit}"
-                st.markdown(f"**{r.ingredient}** · used in {r.dishes} · {qty} across {r.sites} site(s) this cycle")
-                options = ["— Not in catalog (buy locally) —"] + data.catalog["sku_id"].add(" · ").add(data.catalog["sku_name"]).tolist()
-                choice = st.selectbox("Map to", options, key=f"map_{r.ingredient}")
-                if r.suggestions:
-                    st.caption(f"Suggestions: {r.suggestions}")
-                if st.button("Approve mapping", key=f"btn_{r.ingredient}", disabled=choice.startswith("—")):
-                    save_alias(r.ingredient, choice.split(" · ")[0])
+                a, b, c = st.columns([1.4, 2, .8], vertical_alignment="bottom")
+                a.markdown(f"**{r.ingredient}**  \n<span style='color:{MUTED};font-size:.88rem'>"
+                           f"{r.dishes}, {qty_txt(r.total_qty, r.unit)} across {r.sites} kitchens</span>",
+                           unsafe_allow_html=True)
+                choice = b.selectbox("Supplier product", options, key=f"map_{r.ingredient}")
+                if c.button("Save match", key=f"btn_{r.ingredient}", disabled=choice == options[0],
+                            icon=":material/save:", width="stretch"):
+                    save_alias(r.ingredient, choice.split("  ")[0])
                     st.cache_data.clear()
                     st.cache_resource.clear()
                     st.rerun()
     else:
-        st.success("Every ingredient is mapped to a SKU.")
-    with st.expander("Full mapping table"):
-        st.dataframe(mp, hide_index=True, width="stretch")
+        st.success("Every ingredient is matched to a supplier product.", icon=":material/check_circle:")
 
-# ---------------------------------------------------------------- tab 5
-with tab_impact:
-    st.subheader("Time-saved calculator")
-    st.caption("Enter numbers from your own time study (stopwatch the manual indent vs. reviewing the tool's draft).")
-    c1, c2, c3, c4 = st.columns(4)
-    n_sites = c1.number_input("Sites", 1, 2000, 10)
-    orders_wk = c2.number_input("Indents per site per week", 1, 21, 6)
-    manual_min = c3.number_input("Manual minutes per indent", 1, 240, 15)
-    tool_min = c4.number_input("Minutes to review tool draft", 0, 240, 9)
-    saved_hrs = n_sites * orders_wk * (manual_min - tool_min) / 60
-    k1, k2, k3 = st.columns(3)
-    k1.metric("Hours saved / week", f"{saved_hrs:,.1f}")
-    k2.metric("Hours saved / year", f"{saved_hrs * 52:,.0f}")
-    k3.metric("Time cut per indent", f"{(manual_min - tool_min) / manual_min:.0%}")
-    st.caption("Scale-up view: Sodexo India operates ~1,200 sites – change 'Sites' to see the network-level effect.")
+    with st.expander("All ingredients and how they were matched", icon=":material/list:"):
+        how = {"alias": "Known name", "fuzzy": "Spelling", "llm": "AI", "review": "Waiting"}
+        mp = res.mapping
+        st.dataframe(pd.DataFrame({
+            "Chef's name": mp["ingredient"], "Supplier product": mp["sku_name"].fillna("—"),
+            "Matched by": mp["method"].map(how), "Confidence": mp["confidence"] / 100,
+        }), hide_index=True, width="stretch", column_config={
+            "Confidence": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1, color=LEAF),
+        })
 
-# ---------------------------------------------------------------- tab 6
-with tab_how:
-    st.markdown(
-        """
-**Pipeline**
-1. **Forecast** – same-weekday trimmed mean of last 4 weeks per site (drops the single highest/lowest day to ignore events).
-2. **Chef notes** – plain-language notes → structured adjustments (rules first, AI fallback).
-3. **Menu explosion** – meal pax × dish share × recipe grams per portion → ingredient need per day.
-4. **SKU mapping** – messy names (*pyaz, tur dal, kadi patta*) → catalog SKUs via alias → fuzzy → AI → human review.
-5. **Netting** – need × (1 + wastage buffer by category) − stock on hand.
-6. **Pack rounding** – round up to Hyperpure pack sizes; flag orders below minimum value.
-7. **Outputs** – WhatsApp indent, Hyperpure cart CSV, Excel workbook for the unit manager.
+# ================================================================ Time saved
+with tab_time:
+    st.subheader("Time saved", icon=":material/schedule:")
+    note("Time a chef making the order by hand, then time them checking the tool's draft. "
+         "Enter both and the saving scales with the number of kitchens.")
+    c = st.columns(4)
+    n_sites = c[0].number_input("Kitchens", 1, 2000, 10)
+    orders_wk = c[1].number_input("Orders per kitchen each week", 1, 21, 6)
+    manual_min = c[2].number_input("Minutes per order by hand", 1, 240, 15)
+    tool_min = c[3].number_input("Minutes to check the draft", 0, 240, 9)
+    saved = n_sites * orders_wk * (manual_min - tool_min) / 60
+    m = st.columns(4)
+    m[0].metric("Hours saved each week", f"{saved:,.1f}", border=True)
+    m[1].metric("Hours saved each year", f"{saved * 52:,.0f}", border=True)
+    m[2].metric("Faster per order", f"{(manual_min - tool_min) / manual_min:.0%}", border=True)
+    m[3].metric("Full-time roles freed", f"{saved / 40:,.1f}", help="At 40 hours a week", border=True)
+    st.caption("Set kitchens to 1,200, roughly Sodexo India's network, to see the effect at scale.")
 
-**Guard rails** – AI can only choose from catalog candidates; every AI decision is labelled; unknown items never
-silently enter an order.
-
-*All data in this demo is synthetic. Not an official Sodexo or Zomato/Hyperpure product.*
-"""
-    )
+st.space("large")
+st.caption("Demo on synthetic data for 10 fictional kitchens. Not an official Sodexo or Hyperpure product.")

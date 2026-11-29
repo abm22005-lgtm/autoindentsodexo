@@ -101,7 +101,7 @@ def build_orders(
     meal_pax = _meal_pax(day_pax, data.take_rates, adjustments)
 
     # 2. Explode menu -> dishes -> ingredients
-    meal_pax["dow"] = meal_pax["date"].dt.dayofweek
+    meal_pax["dow"] = meal_pax["date"].dt.day_of_week
     portions = meal_pax.merge(data.menu, on=["dow", "meal"])
     portions["portions"] = portions["pax"] * portions["share"]
     need = portions.merge(data.recipes, on="dish")

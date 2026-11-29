@@ -55,7 +55,11 @@ flowchart LR
 
 ## Screenshots
 
-| Plan & chef notes | Site order |
+| Start here | Show me the math |
+|---|---|
+| ![](docs/00_start.png) | ![](docs/06_show_math.png) |
+
+| Who's eating? (forecast + chef notes) | Order for one kitchen |
 |---|---|
 | ![](docs/01_plan.png) | ![](docs/02_site_order.png) |
 
@@ -68,12 +72,23 @@ flowchart LR
 ```bash
 pip install -r requirements.txt
 python scripts/generate_data.py      # (re)create synthetic data – already included
-streamlit run app.py                 # web app
+python -m streamlit run app.py       # web app
 python run.py                        # CLI: writes outputs/ for all 10 sites
 python -m pytest -q                  # 14 tests
 ```
 
 **Optional AI fallback:** copy `.env.example` to `.env` and set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`. Without a key, everything still works using rules and fuzzy matching only.
+
+## Showcase site
+
+`site/` is a static, one-page case study of the project: the problem, the pipeline, an interactive "show the math" calculator, the headcount forecast, name matching, and an impact calculator. All of its numbers come from the engine.
+
+```bash
+python scripts/export_site_data.py      # refresh site/data.js from the engine
+python -m http.server 8000 --directory site
+```
+
+Open http://localhost:8000. The folder has no build step and no external requests, so it can go straight onto GitHub Pages, Netlify or Vercel.
 
 ## Repository layout
 
@@ -90,6 +105,7 @@ python -m pytest -q                  # 14 tests
 │   └── config.py             buffers, cover days, thresholds
 ├── data/                     synthetic CSVs (10 sites, 10 weeks history, 45 SKUs, 140 recipe lines)
 ├── outputs/                  sample generated orders
+├── site/                     static showcase site (index.html, styles.css, main.js, data.js)
 ├── docs/                     screenshots, time-study template
 └── tests/                    pytest suite
 ```

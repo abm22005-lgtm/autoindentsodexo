@@ -38,15 +38,15 @@ def forecast_pax(
 
     cutoff = hist["date"].max() - pd.Timedelta(weeks=lookback_weeks)
     recent = hist[hist["date"] > cutoff].copy()
-    recent["dow"] = recent["date"].dt.dayofweek
+    recent["dow"] = recent["date"].dt.day_of_week
 
     rows = []
     for site in site_ids:
         site_hist = recent[recent["site_id"] == site]
         for d in target_dates:
             d = pd.Timestamp(d)
-            same_day = site_hist.loc[site_hist["dow"] == d.dayofweek, "pax"].to_numpy()
-            rows.append((site, d, d.dayofweek, int(round(_trimmed_mean(same_day)))))
+            same_day = site_hist.loc[site_hist["dow"] == d.day_of_week, "pax"].to_numpy()
+            rows.append((site, d, d.day_of_week, int(round(_trimmed_mean(same_day)))))
     return pd.DataFrame(rows, columns=["site_id", "date", "dow", "forecast_pax"])
 
 

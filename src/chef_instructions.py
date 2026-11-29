@@ -55,7 +55,7 @@ def _resolve_date(text: str, window: list[pd.Timestamp], today: pd.Timestamp):
     for word in re.findall(r"[a-z]+", text):
         if word in DAYS:
             for d in window:
-                if d.dayofweek == DAYS[word]:
+                if d.day_of_week == DAYS[word]:
                     return d
     return None
 

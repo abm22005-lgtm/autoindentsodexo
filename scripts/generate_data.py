@@ -54,7 +54,7 @@ rows = []
 for s in sites.itertuples():
     trend = np.linspace(0.97, 1.03, len(dates))  # mild growth
     for i, d in enumerate(dates):
-        factor = DOW_PATTERN[s.segment][d.dayofweek]
+        factor = DOW_PATTERN[s.segment][d.day_of_week]
         if factor == 0:
             continue
         pax = s.base_pax * factor * trend[i] * rng.normal(1.0, 0.05)

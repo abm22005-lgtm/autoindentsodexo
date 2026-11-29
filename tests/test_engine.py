@@ -37,9 +37,9 @@ def test_matcher_never_guesses_unknowns(matcher, ingredient):
 
 def test_forecast_respects_closed_days(data):
     fc = forecast_pax(data.headcount, WINDOW, ["S01"], as_of=OD - pd.Timedelta(days=1))
-    sunday = fc[fc["date"].dt.dayofweek == 6]
+    sunday = fc[fc["date"].dt.day_of_week == 6]
     assert (sunday["forecast_pax"] == 0).all()        # corporate site closed Sunday
-    assert (fc[fc["date"].dt.dayofweek < 5]["forecast_pax"] > 500).all()
+    assert (fc[fc["date"].dt.day_of_week < 5]["forecast_pax"] > 500).all()
 
 
 def test_backtest_beats_naive_on_average(data):
