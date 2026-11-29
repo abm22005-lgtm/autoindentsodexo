@@ -68,7 +68,7 @@
     $("#chat-title").textContent = siteName.S01.replace(" - ", " · ");
     if (total) $("#chat-total").textContent = inrFull.format(total);
     if (items) $("#chat-items").textContent = items;
-    $("#chat-local").textContent = `${local} to buy locally`;
+    // items to buy locally are listed in the cart section
 
     $("#st-lines").textContent = nf0.format(D.totals.lines);
     $("#st-pax").textContent = nf0.format(D.totals.pax);
@@ -122,8 +122,9 @@
         ["÷", `${nf0.format(packs)} pack${packs === 1 ? "" : "s"}`, `of ${qty(line.pack, line.unit)}, always rounded up`],
         ["=", inrFull.format(value), packs ? `at ${inrFull.format(line.price)} a pack` : "the store room already covers it"],
       ];
+      const KEYS = ["plates", "needed", "buffer", "in_store", "packs", "cost"];
       $("#chain").innerHTML = steps.map(([op, v, l], i) =>
-        `<div class="step${i === steps.length - 1 ? " result" : ""}"><span class="op" aria-hidden="true">${op}</span><span class="val${first ? "" : " flash"}">${v}</span><span class="lbl">${l}</span></div>`).join("");
+        `<div class="step${i === steps.length - 1 ? " result" : ""}"><span class="op" aria-hidden="true">${op}</span><span class="val${first ? "" : " flash"}">${v}</span><span class="lbl">${l}</span><button class="math-btn" type="button" data-explain="${KEYS[i]}"><svg aria-hidden="true"><use href="#i-info"/></svg>Source</button></div>`).join("");
       first = false;
       $("#formula").textContent = `ceil((${nf1.format(toBig(need, line.unit))} × ${1 + line.buffer} − ${nf1.format(toBig(st, line.unit))}) ÷ ${nf1.format(toBig(line.pack, line.unit))}) × ₹${line.price}`;
       setParams({ kitchen: site.value, product: sku.value, headcount: Number(pax.value) || null });
@@ -224,15 +225,15 @@
     const rows = [...D.sites].sort((a, b) => b.value - a.value);
     const max = rows[0].value;
     $("#kitchen-list").innerHTML = rows.map((s) => `
-      <li><span class="nm" title="${esc(s.name)}">${s.id} · ${esc(s.name)}<span class="meta">${esc(s.city)} · ${esc(s.segment)} · ${nf0.format(s.pax)} people</span></span>
+      <li><button class="row" type="button" data-site="${s.id}" aria-label="Open ${s.id} ${esc(s.name)} in the calculator and the cart"><span class="nm" title="${esc(s.name)}">${s.id} · ${esc(s.name)}<span class="meta">${esc(s.city)} · ${esc(s.segment)} · ${nf0.format(s.pax)} people · ${s.lines} products</span></span>
       <span class="bar-cell"><span class="bar" style="display:block;width:${((s.value / max) * 100).toFixed(1)}%"></span></span>
-      <span class="v">${inr(s.value)}</span></li>`).join("");
+      <span class="v">${inr(s.value)}</span><span class="go" aria-hidden="true">→</span></button></li>`).join("");
   })();
 
   // ------------------------------------------------------------ impact
   (function impact() {
     const f = { sites: $("#i-sites"), orders: $("#i-orders"), manual: $("#i-manual"), tool: $("#i-tool") };
-    const chips = $$(".chip");
+    const chips = $$("#impact .chip");
     const calc = () => {
       const v = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, Math.max(0, Number(el.value) || 0)]));
       const saved = (v.sites * v.orders * (v.manual - v.tool)) / 60;
@@ -246,6 +247,255 @@
     chips.forEach((c) => c.addEventListener("click", () => { f.sites.value = c.dataset.sites; calc(); }));
     calc();
   })();
+
+  // ------------------------------------------------------------ cart
+  const cartApi = (function cart() {
+    const sel = $("#cart-site"), body = $("#cart-rows"), more = $("#cart-more"), reset = $("#cart-reset");
+    fillSiteSelect(sel, validSite(params.get("cart"), "S01"));
+    let draft = [], packs = {}, showAll = false;
+    const SUP_SHORT = { "Hyperpure": "Hyperpure", "Blinkit": "Blinkit", "Zepto": "Zepto", "Swiggy Instamart": "Instamart" };
+    const supLinks = (term) => Object.entries(D.suppliers).map(([name, tpl]) =>
+      `<a href="${esc(tpl.replace("{q}", encodeURIComponent(term).replace(/%20/g, "+")))}" target="_blank" rel="noopener noreferrer" aria-label="Search ${esc(name)} for ${esc(term)} (opens in a new tab)">${SUP_SHORT[name] || esc(name)}<svg aria-hidden="true"><use href="#i-ext"/></svg></a>`).join("");
+
+    const load = () => {
+      draft = [...(D.lines[sel.value] || [])].sort((a, b) => a.cat.localeCompare(b.cat) || a.sku.localeCompare(b.sku));
+      packs = Object.fromEntries(draft.map((l) => [l.id, l.packs]));
+      render();
+    };
+    const totals = () => {
+      const t = draft.reduce((acc, l) => { const n = packs[l.id] || 0; acc.n += n ? 1 : 0; acc.p += n; acc.v += n * l.price; return acc; }, { n: 0, p: 0, v: 0 });
+      $("#cart-n").textContent = nf0.format(t.n);
+      $("#cart-packs").textContent = nf0.format(t.p);
+      $("#cart-total").textContent = inrFull.format(t.v);
+      reset.hidden = !draft.some((l) => (packs[l.id] || 0) !== l.packs);
+      return t;
+    };
+    const render = () => {
+      const rows = showAll ? draft : draft.slice(0, 10);
+      body.innerHTML = rows.map((l) => {
+        const n = packs[l.id] || 0;
+        return `<tr data-id="${esc(l.id)}">
+          <td>${esc(l.sku)}<span class="cat">${esc(l.cat)} · for ${esc(l.chef)}</span></td>
+          <td class="num">${esc(l.packLabel)}</td>
+          <td><span class="stepper${n !== l.packs ? " edited" : ""}"><button type="button" data-d="-1" aria-label="One pack fewer of ${esc(l.sku)}">−</button><input type="number" min="0" max="9999" inputmode="numeric" value="${n}" aria-label="Packs of ${esc(l.sku)}" name="packs-${esc(l.id)}" autocomplete="off"><button type="button" data-d="1" aria-label="One pack more of ${esc(l.sku)}">+</button></span></td>
+          <td class="r num">${inrFull.format(l.price)}</td>
+          <td class="r num" data-total>${inrFull.format(n * l.price)}</td>
+          <td><div class="sup">${supLinks(l.search)}</div></td></tr>`;
+      }).join("");
+      more.textContent = showAll ? "Show Fewer Lines" : `Show All ${draft.length} Lines`;
+      more.hidden = draft.length <= 10;
+      totals();
+    };
+    const setPacks = (tr, n) => {
+      const l = draft.find((x) => x.id === tr.dataset.id);
+      n = Math.max(0, Math.min(9999, Math.round(Number(n) || 0)));
+      packs[l.id] = n;
+      $("input", tr).value = n;
+      $("[data-total]", tr).textContent = inrFull.format(n * l.price);
+      $(".stepper", tr).classList.toggle("edited", n !== l.packs);
+      totals();
+    };
+    body.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-d]");
+      if (!b) return;
+      const tr = b.closest("tr");
+      setPacks(tr, (packs[tr.dataset.id] || 0) + Number(b.dataset.d));
+    });
+    body.addEventListener("change", (e) => { if (e.target.matches("input")) setPacks(e.target.closest("tr"), e.target.value); });
+    sel.addEventListener("change", () => { setParams({ cart: sel.value }); load(); });
+    more.addEventListener("click", () => { showAll = !showAll; render(); });
+    reset.addEventListener("click", () => { packs = Object.fromEntries(draft.map((l) => [l.id, l.packs])); render(); });
+
+    const csvCell = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+    $("#cart-csv").addEventListener("click", () => {
+      const rows = [["SKU Code", "Product Name", "Pack", "Quantity", "Unit Price (INR)", "Line Total (INR)"]];
+      draft.forEach((l) => { const n = packs[l.id] || 0; if (n) rows.push([l.id, l.sku, l.packLabel, n, l.price, n * l.price]); });
+      const blob = new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `cart_${sel.value}_${D.delivery}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $("#cart-wa").addEventListener("click", async (e) => {
+      const site = D.sites.find((s) => s.id === sel.value);
+      const byCat = {};
+      draft.forEach((l) => { const n = packs[l.id] || 0; if (n) (byCat[l.cat] ||= []).push(`• ${l.sku} × ${n}`); });
+      const t = totals();
+      const text = [`*Indent – ${site.name}*`, `Delivery: ${dateShort.format(toDate(D.delivery))}`, "",
+        ...Object.entries(byCat).flatMap(([c, ls]) => [`_${c}_`, ...ls, ""]), `*Total: ${inrFull.format(t.v)}* | ${t.n} items`].join("\n");
+      const btn = e.currentTarget;
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch { btn.textContent = "Copy Blocked by Browser"; }
+      setTimeout(() => (btn.textContent = "Copy WhatsApp Text"), 2000);
+    });
+    load();
+    return { show(id) { sel.value = id; setParams({ cart: id }); load(); } };
+  })();
+
+  // ------------------------------------------------------------ POS day replay
+  (function replay() {
+    const P = D.pos;
+    const site = D.sites.find((s) => s.id === P.site);
+    $("#rp-title").textContent = `${P.site} · ${site.name.replace(" - ", " · ")}`;
+    $("#rp-sub").textContent = `${dateLong.format(toDate(P.date))} · simulated Petpooja feed · ${nf0.format(P.bills)} bills`;
+    $("#rp-fc").textContent = `forecast ${nf0.format(P.forecast)}`;
+    const covTotal = Object.values(P.meals).flat().reduce((a, b) => a + b, 0);
+    $("#rp-covers-of").textContent = `of ${nf0.format(covTotal)} today`;
+    $("#rp-sample").innerHTML = P.sample.map((r) => `<tr><td class="num">${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="r num">${r[4]}</td><td class="r num">${inrFull.format(r[5])}</td></tr>`).join("");
+
+    const n = P.times.length, W = 720, H = 240, pad = { l: 34, r: 6, t: 8, b: 24 };
+    const stack = P.times.map((_, i) => ["Breakfast", "Lunch", "Snacks"].map((m) => (P.meals[m] || [])[i] || 0));
+    const maxBar = Math.max(...stack.map((s) => s.reduce((a, b) => a + b, 0)));
+    const top = Math.ceil(maxBar / 50) * 50 || 50;
+    const bw = (W - pad.l - pad.r) / n;
+    const y = (v) => pad.t + (1 - v / top) * (H - pad.t - pad.b);
+    const svg = $("#rp-chart");
+    let base = "";
+    for (let v = 0; v <= top; v += top / 2) base += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    P.times.forEach((t, i) => { if (t.endsWith(":00") && i % 8 === 4) base += `<text x="${pad.l + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${t}</text>`; });
+    const cls = ["b", "l", "s"];
+
+    const stockEl = $("#rp-stock");
+    stockEl.innerHTML = P.stock.map((s) => `<li><span class="nm" title="${esc(s.sku)}">${esc(s.sku)}</span><span class="q" data-q></span><span class="track"><span class="fill" data-f></span></span></li>`).join("");
+    const stockRows = $$("li", stockEl);
+
+    let idx = -1, playing = false, timer = null, speed = 3;
+    const draw = () => {
+      let bars = "";
+      for (let i = 0; i <= idx; i++) {
+        let acc = 0;
+        stack[i].forEach((v, k) => { if (!v) return; bars += `<rect class="${cls[k]}" x="${(pad.l + i * bw + 1).toFixed(1)}" width="${(bw - 2).toFixed(1)}" y="${y(acc + v).toFixed(1)}" height="${(y(acc) - y(acc + v)).toFixed(1)}" rx="1.5"/>`; acc += v; });
+      }
+      svg.innerHTML = `<desc id="rp-chart-desc">Covers per 15 minutes through the day, by meal.</desc>${base}${bars}`;
+      const upto = (arr) => arr.slice(0, idx + 1).reduce((a, b) => a + b, 0);
+      const cov = idx < 0 ? 0 : stack.slice(0, idx + 1).flat().reduce((a, b) => a + b, 0);
+      const byMeal = ["Breakfast", "Lunch", "Snacks"].map((m) => upto(P.meals[m] || []));
+      const takeEst = [byMeal[0] / 0.45, byMeal[1] / 1.0, byMeal[2] / 0.55];
+      const paxEst = byMeal[2] > 0 ? Math.round(byMeal[1]) : Math.round(Math.max(0, ...takeEst));
+      const clock = idx < 0 ? "07:00" : P.times[Math.min(n - 1, idx + 1)] || "18:30";
+      $("#rp-clock").textContent = idx >= n - 1 ? "18:30" : clock;
+      $("#rp-covers").textContent = nf0.format(cov);
+      $("#rp-items").textContent = nf0.format(upto(P.items));
+      $("#rp-sales").textContent = inrFull.format(upto(P.revenue));
+      $("#rp-pax").textContent = nf0.format(paxEst);
+      $("#rp-state").textContent = idx < 0 ? "Before service" : idx >= n - 1 ? "Day over" : playing ? "Live" : "Paused";
+      P.stock.forEach((s, k) => {
+        const used = idx < 0 ? 0 : s.used[Math.min(idx, s.used.length - 1)];
+        const left = Math.max(0, s.opening - used);
+        const share = s.opening ? left / s.opening : 0;
+        $("[data-q]", stockRows[k]).textContent = `${qty(left, s.unit)} left of ${qty(s.opening, s.unit)}`;
+        const f = $("[data-f]", stockRows[k]);
+        f.style.transform = `scaleX(${share.toFixed(3)})`;
+        f.classList.toggle("low", share < 0.2);
+      });
+      const done = idx >= n - 1;
+      $("#rp-close").hidden = !done;
+      if (done) $("#rp-close-text").textContent = `${nf0.format(P.actual)} people recorded against a forecast of ${nf0.format(P.forecast)}, and what was used comes off the stock sheet. Tomorrow’s forecast and order both start from these numbers.`;
+    };
+    const btn = $("#rp-play");
+    const setBtn = () => {
+      $("use", btn).setAttribute("href", playing ? "#i-pause" : "#i-play");
+      $("span", btn).textContent = playing ? "Pause" : idx >= n - 1 ? "Replay the Day" : idx < 0 ? "Play the Day" : "Resume";
+    };
+    const tick = () => {
+      if (idx >= n - 1) { stop(); return; }
+      idx++; draw();
+    };
+    const start = () => {
+      if (idx >= n - 1) idx = -1;
+      playing = true; setBtn();
+      clearInterval(timer);
+      timer = setInterval(tick, 900 / speed);
+    };
+    const stop = () => { playing = false; clearInterval(timer); setBtn(); draw(); };
+    btn.addEventListener("click", () => (playing ? stop() : start()));
+    $("#rp-restart").addEventListener("click", () => { idx = -1; stop(); });
+    $$("#replay [data-speed]").forEach((c) => c.addEventListener("click", () => {
+      speed = Number(c.dataset.speed);
+      $$("#replay [data-speed]").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+      if (playing) start();
+    }));
+    if (reduceMotion) { idx = n - 1; }
+    draw(); setBtn();
+  })();
+
+  // ------------------------------------------------------------ sheets
+  const sheetApi = (function sheetsView() {
+    const pills = $("#sheet-pills");
+    pills.innerHTML = D.sheets.map((s, i) => `<button class="chip" type="button" data-sheet="${s.key}" aria-pressed="${i === 0}">${esc(s.title)}</button>`).join("");
+    const show = (key) => {
+      const s = D.sheets.find((x) => x.key === key) || D.sheets[0];
+      $$("button", pills).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sheet === s.key)));
+      $("#sh-title").textContent = s.title;
+      $("#sh-drives").textContent = s.drives;
+      $("#sh-size").textContent = `${nf0.format(s.rows)} rows · ${s.columns.length} columns`;
+      $("#sh-head").innerHTML = `<tr>${s.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr>`;
+      $("#sh-body").innerHTML = s.head.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("");
+      $("#sh-file").textContent = `First 5 of ${nf0.format(s.rows)} rows from data/${s.file}. In the app, edit it on the Data sheets page.`;
+    };
+    pills.addEventListener("click", (e) => { const b = e.target.closest("[data-sheet]"); if (b) show(b.dataset.sheet); });
+    show("stock");
+    return { show };
+  })();
+
+  // ------------------------------------------------------------ show the math drawer
+  (function explain() {
+    const dlg = $("#explain");
+    if (!dlg.showModal) return;
+    const ANCHOR = { headcount: "#forecast", orders: "#math", cart: "#cart", pos: "#loop", matching: "#matching",
+                     data: "#sheets", impact: "#impact", overview: "#top", kitchens: "#kitchens" };
+    const APP = { headcount: "Headcount", orders: "Kitchen order", cart: "Cart & checkout", pos: "POS live feed",
+                  matching: "Name matching", data: "Data sheets", impact: "Time saved", overview: "Overview", kitchens: "All kitchens" };
+    const valueFor = (btn) => {
+      if (btn.classList.contains("count")) return btn.textContent.trim();
+      const box = btn.closest(".stat, .step, .rs, .cart-sum, .impact-out, .hint-line, .clock-box");
+      const v = box && $(".stat-value, .val, strong.num, .num", box);
+      if (btn.closest(".hint-line")) return $("#k-total").textContent;
+      return v ? v.textContent.trim() : "";
+    };
+    let opener = null;
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-explain]");
+      if (!btn) return;
+      const ex = D.explain[btn.dataset.explain];
+      if (!ex) return;
+      opener = btn;
+      $("#ex-title").textContent = ex.title;
+      $("#ex-value").textContent = valueFor(btn);
+      $("#ex-what").textContent = ex.what;
+      $("#ex-formula").textContent = ex.formula;
+      $("#ex-src-wrap").hidden = !ex.sources.length;
+      $("#ex-sources").innerHTML = ex.sources.map((k) => `<button type="button" data-goto-sheet="${k}"><svg aria-hidden="true"><use href="#i-sheet"/></svg>${esc(D.sheetTitles[k])}</button>`).join("");
+      const see = $("#ex-see");
+      see.href = ANCHOR[ex.page] || "#math";
+      see.hidden = btn.closest(ANCHOR[ex.page]) !== null;
+      $("#ex-app").textContent = `In the app, change it on the ${APP[ex.page] || "Overview"} page.`;
+      dlg.showModal();
+    });
+    const close = () => { dlg.close(); };
+    $("#ex-close").addEventListener("click", close);
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    dlg.addEventListener("close", () => { if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); });
+    $("#ex-see").addEventListener("click", () => close());
+    $("#ex-sources").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-goto-sheet]");
+      if (!b) return;
+      sheetApi.show(b.dataset.gotoSheet);
+      close();
+      $("#sheets").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    });
+  })();
+
+  // kitchens list: open a kitchen in the calculator and the cart
+  $("#kitchen-list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-site]");
+    if (!b) return;
+    const s = $("#c-site");
+    s.value = b.dataset.site;
+    s.dispatchEvent(new Event("change"));
+    cartApi.show(b.dataset.site);
+    $("#math").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  });
 
   // ------------------------------------------------------------ lightbox
   (function lightbox() {

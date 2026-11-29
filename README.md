@@ -55,19 +55,46 @@ flowchart LR
 - Unknown items (e.g. *hing*, *chole masala*) never slip into an order silently. They go to review, or get flagged as "buy locally".
 - Every line shows how it was matched (`alias / fuzzy / llm`).
 
+## The daily loop
+
+The order is one step in a loop that learns from what actually happened:
+
+```
+forecast headcount -> draft the order -> fill the cart -> receive the delivery
+        ^                                                        |
+        |                                                        v
+ close the day  <-  POS sales use up stock through the day  <----+
+ (actual headcount -> headcount history, consumption -> stock on hand)
+```
+
+| Step | Where | What happens |
+|---|---|---|
+| **Cart** | Cart & checkout | The order becomes an editable cart at supplier pack sizes. Send it to the demo store, open each item in the supplier's own search (Hyperpure, Blinkit, Zepto, Instamart), or download a bulk-upload CSV. |
+| **Demo store** | Demo store | *Mandi Direct*, a stand-in B2B store. "Fill cart from today's order" loads every line; placing an order saves it locally. No real supplier is contacted. |
+| **Receive** | Cart & checkout | "Mark received" adds the delivered packs to the kitchen's stock on hand. |
+| **POS** | POS live feed | A simulated Petpooja feed rings up bills through the day (one bill = one plate). Sales × recipes = ingredients used, shown against stock in real time. You can also upload a real Petpooja item-wise sales report as CSV. |
+| **Close the day** | POS live feed | Writes the actual headcount (lunch covers ÷ lunch take rate) to the headcount history and subtracts consumption from stock, so tomorrow's forecast and order start from facts. |
+| **Sheets** | Data sheets | Edit, upload or restore every CSV the engine reads, with validation and automatic backups. |
+
+Every number in the app has a **Show the math** panel: what it means, the formula, which sheets it comes from, and a link to the page where you change it. The showcase site uses the same explanations (`src/explain.py`).
+
+**Real integrations.** Hyperpure, Blinkit, Zepto and Instamart don't publish a cart API, and Petpooja's API is for approved partners. Both have connector slots ready (`SupplierConnector` in `src/store.py`, `PetpoojaConnector` in `src/pos.py`): add the credentials to `.env` and implement one method each.
+
+**Demo links:** `/store?fill=S01` opens the demo store with S01's cart filled; `/pos?at=13:15` opens the POS feed at 13:15.
+
 ## Screenshots
 
-| Start here | Show me the math |
+| Overview | Cart & checkout |
 |---|---|
-| ![](docs/00_start.png) | ![](docs/06_show_math.png) |
+| ![](docs/10_overview.png) | ![](docs/11_cart.png) |
 
-| Who's eating? (forecast + chef notes) | Order for one kitchen |
+| Demo store | POS live feed |
 |---|---|
-| ![](docs/01_plan.png) | ![](docs/02_site_order.png) |
+| ![](docs/12_store.png) | ![](docs/15_pos.png) |
 
-| All sites | SKU review (human-in-the-loop) |
+| Data sheets | Kitchen order |
 |---|---|
-| ![](docs/03_all_sites.png) | ![](docs/04_sku_review.png) |
+| ![](docs/13_data.png) | ![](docs/14_orders.png) |
 
 ## Run it
 
@@ -76,14 +103,14 @@ pip install -r requirements.txt
 python scripts/generate_data.py      # (re)create synthetic data – already included
 python -m streamlit run app.py       # web app
 python run.py                        # CLI: writes outputs/ for all 10 sites
-python -m pytest -q                  # 14 tests
+python -m pytest -q                  # 22 tests
 ```
 
 **Optional AI fallback:** copy `.env.example` to `.env` and set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`. Without a key, everything still works using rules and fuzzy matching only.
 
 ## Showcase site
 
-`site/` is a static, one-page case study of the project: the problem, the pipeline, an interactive "show the math" calculator, the headcount forecast, name matching, and an impact calculator. All of its numbers come from the engine.
+`site/` is a static, one-page case study of the project: the problem, the pipeline, a "show the math" calculator, the headcount forecast, name matching, an editable cart with supplier links, a replay of a simulated POS day, the data sheets, and an impact calculator. Every number opens a panel with its formula and source. All of it comes from the engine.
 
 ```bash
 python scripts/export_site_data.py      # refresh site/data.js from the engine
@@ -95,9 +122,15 @@ Open http://localhost:8000. The folder has no build step and no external request
 ## Repository layout
 
 ```
-├── app.py                    Streamlit UI (5 tabs)
+├── app.py                    Streamlit entry point: navigation + order settings
+├── app_pages/                overview, headcount, orders, kitchens, matching, cart, store, pos, data, impact
 ├── run.py                    CLI batch run
 ├── src/
+│   ├── pos.py                Petpooja-format POS simulator, consumption, close-the-day
+│   ├── store.py              cart, supplier search links, bulk CSV, demo store orders, receiving
+│   ├── sheets.py             sheet definitions, validation, save with backup, reset
+│   ├── explain.py            "show the math" text for every number (app + site)
+│   ├── ui.py                 shared Streamlit helpers and the cached engine run
 │   ├── forecast.py           headcount forecast + backtest
 │   ├── chef_instructions.py  free-text notes → adjustments (rules + LLM fallback)
 │   ├── sku_matcher.py        ingredient → SKU cascade, alias learning
@@ -114,7 +147,7 @@ Open http://localhost:8000. The folder has no build step and no external request
 
 ## Pilot impact
 
-In the pilot across **10 sites**, the tool saved about **6 hours per week** of manual ordering time. Impact was measured as manual indent time vs. time to review the tool's draft. `docs/time_study_template.csv` is the format to log it in, and the **Impact** tab in the app recalculates it at any scale (e.g. ~1,200 sites network-wide).
+In the pilot across **10 sites**, the tool saved about **6 hours per week** of manual ordering time. Impact was measured as manual indent time vs. time to review the tool's draft. `docs/time_study_template.csv` is the format to log it in, and the **Time saved** page in the app recalculates it at any scale (e.g. ~1,200 sites network-wide).
 
 ## Design choices & trade-offs
 
@@ -124,7 +157,7 @@ In the pilot across **10 sites**, the tool saved about **6 hours per week** of m
 
 ## Limitations / next steps
 
-- No live supplier API: the output is a cart file / list. Next step is a direct integration if the supplier exposes one.
-- Stock is a manual count input. Next step is a POS/consumption feed to update it automatically.
+- No live supplier API: the cart goes out as a file, search links or the demo store. Next step is a partner integration through `SupplierConnector`.
+- The POS feed is simulated (or uploaded as CSV). Next step is Petpooja partner credentials through `PetpoojaConnector`.
 - Add yield factors per ingredient (e.g. onion peel loss) instead of category-level buffers.
 - Price-change and substitution alerts when a SKU is out of stock.

@@ -12,7 +12,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src import pos, store  # noqa: E402
 from src.chef_instructions import parse_instructions  # noqa: E402
+from src.explain import EXPLAIN, SHEET_TITLES  # noqa: E402
+from src.sheets import SHEETS  # noqa: E402
 from src.data_loader import load_data  # noqa: E402
 from src.exporters import whatsapp_text  # noqa: E402
 from src.forecast import backtest  # noqa: E402
@@ -49,6 +52,8 @@ for sid, o in res.order.groupby("site_id"):
             "plates": plates, "need": r(ln.required_qty), "buffer": r(ln.buffer_pct, 3),
             "stock": r(ln.on_hand_qty), "pack": r(ln.pack_size), "price": r(ln.price_inr, 0),
             "packs": int(ln.packs_to_order), "value": r(ln.line_value_inr, 0), "days": int(ln.cover_days),
+            "id": ln.sku_id, "packLabel": store.pack_label(ln.pack_size, ln.pack_unit),
+            "search": store.search_term(ln.sku_name),
         })
     lines[sid] = sorted(rows, key=lambda d: -d["value"])
 
@@ -71,6 +76,47 @@ for method in ["alias", "fuzzy", "review"]:
         examples.append({"ing": row.ingredient, "sku": None if pd.isna(row.sku_name) else row.sku_name,
                          "method": method, "conf": r(row.confidence, 0)})
 
+# ---- a simulated POS day for one kitchen, after its delivery is received
+POS_SITE, SERVICE = "S01", res.window[0]
+sales = pos.simulate_day(data, POS_SITE, SERVICE)
+bills = sales.drop_duplicates("Invoice No.")
+bins = pd.date_range(SERVICE + pd.Timedelta(hours=pos.DAY_START), SERVICE + pd.Timedelta(hours=pos.DAY_END), freq="15min")
+per = (bills.set_index("Timestamp").groupby("Category").resample("15min")["Invoice No."].count()
+       .unstack(0).reindex(bins, fill_value=0).fillna(0).astype(int))
+rev = sales.set_index("Timestamp")["Total"].resample("15min").sum().reindex(bins, fill_value=0)
+items = sales.set_index("Timestamp")["Qty"].resample("15min").sum().reindex(bins, fill_value=0)
+cart = store.build_cart(res, POS_SITE)
+delivered = dict(zip(cart["sku_id"], cart["packs"] * cart["pack_size"]))
+by_sku = pos.usage_by_sku(pos.usage(sales, data.recipes), data, POS_SITE, matcher)
+by_sku["opening"] = by_sku["on_hand"] + by_sku["sku_id"].map(delivered).fillna(0)
+by_sku = by_sku.sort_values("consumed", ascending=False).head(10)
+# cumulative usage per 15 minutes for the top products, so the replay can drain the bars
+use_t = {}
+for b in bins:
+    u = pos.usage_by_sku(pos.usage(pos.feed_until(sales, b + pd.Timedelta(minutes=15)), data.recipes),
+                         data, POS_SITE, matcher).set_index("sku_id")["consumed"]
+    for sku in by_sku["sku_id"]:
+        use_t.setdefault(sku, []).append(r(u.get(sku, 0), 0))
+pos_day = {
+    "site": POS_SITE, "date": SERVICE.strftime("%Y-%m-%d"),
+    "forecast": pos.expected_pax(data, POS_SITE, SERVICE), "actual": pos.actual_pax(sales, data.take_rates),
+    "times": [b.strftime("%H:%M") for b in bins],
+    "meals": {m: per[m].tolist() for m in ["Breakfast", "Lunch", "Snacks"] if m in per},
+    "revenue": [r(x, 0) for x in rev], "items": [int(x) for x in items],
+    "bills": int(bills.shape[0]), "sold": int(sales["Qty"].sum()), "sales": r(sales["Total"].sum(), 0),
+    "sample": sales.head(8).assign(Timestamp=lambda d: d["Timestamp"].dt.strftime("%H:%M"))
+              [["Invoice No.", "Timestamp", "Item Name", "Category", "Qty", "Total"]].values.tolist(),
+    "stock": [{"sku": x.sku_name, "unit": x.pack_unit, "opening": r(x.opening, 0), "used": use_t[x.sku_id]}
+              for x in by_sku.itertuples()],
+}
+
+# ---- the sheets behind it all
+sheets_meta = []
+for key, sh in SHEETS.items():
+    df = pd.read_csv(ROOT / "data" / sh.file)
+    sheets_meta.append({"key": key, "title": sh.title, "file": sh.file, "drives": sh.drives, "rows": len(df),
+                        "columns": list(df.columns), "head": df.head(5).astype(str).values.tolist()})
+
 out = {
     "orderDate": ORDER_DATE.strftime("%Y-%m-%d"),
     "delivery": res.window[0].strftime("%Y-%m-%d"),
@@ -89,10 +135,15 @@ out = {
     "backtest": {"model": r(bt["mape_model_pct"].mean()), "naive": r(bt["mape_naive_pct"].mean())},
     "matching": {"counts": {k: int(v) for k, v in m["method"].value_counts().items()}, "examples": examples},
     "whatsapp": whatsapp_text(res, "S01"),
+    "pos": pos_day,
+    "sheets": sheets_meta,
+    "explain": EXPLAIN,
+    "sheetTitles": SHEET_TITLES,
+    "suppliers": store.SUPPLIERS,
 }
 
 dest = ROOT / "site" / "data.js"
 dest.parent.mkdir(exist_ok=True)
 dest.write_text("window.SITE_DATA = " + json.dumps(out, ensure_ascii=False) + ";\n", encoding="utf-8")
 print(f"wrote {dest} ({dest.stat().st_size / 1024:.0f} KB)")
-print(json.dumps({k: out[k] for k in ["totals", "backtest", "matching"]}, indent=1, ensure_ascii=False))
+print(json.dumps({k: out[k] for k in ["totals", "backtest"]}, ensure_ascii=False), "pos:", pos_day["bills"], pos_day["actual"])
