@@ -1,0 +1,141 @@
+dish,ingredient,qty_per_portion,unit
+Kanda Poha,poha mota,60.0,g
+Kanda Poha,pyaz,25.0,g
+Kanda Poha,aloo,15.0,g
+Kanda Poha,mungfali,8.0,g
+Kanda Poha,oil,6.0,ml
+Kanda Poha,haldi,0.5,g
+Kanda Poha,rai,0.5,g
+Kanda Poha,hari mirch,2.0,g
+Kanda Poha,kadi patta,0.5,g
+Kanda Poha,dhaniya,2.0,g
+Kanda Poha,nimbu,3.0,g
+Kanda Poha,sugar,2.0,g
+Upma,rava,55.0,g
+Upma,pyaz,15.0,g
+Upma,oil,6.0,ml
+Upma,rai,0.5,g
+Upma,kadi patta,0.5,g
+Upma,hari mirch,2.0,g
+Upma,adrak,1.0,g
+Upma,green peas,8.0,g
+Upma,salt,1.5,g
+Idli Sambar,idli batter,120.0,g
+Idli Sambar,tur dal,18.0,g
+Idli Sambar,tamatar,15.0,g
+Idli Sambar,pyaz,10.0,g
+Idli Sambar,sambar masala,2.0,g
+Idli Sambar,oil,3.0,ml
+Idli Sambar,rai,0.3,g
+Idli Sambar,kadi patta,0.5,g
+Aloo Paratha,atta,70.0,g
+Aloo Paratha,aloo,60.0,g
+Aloo Paratha,ghee,6.0,ml
+Aloo Paratha,hari mirch,1.0,g
+Aloo Paratha,dhaniya,2.0,g
+Aloo Paratha,salt,1.5,g
+Aloo Paratha,dahi,50.0,g
+Bread Omelette,anda,2.0,pcs
+Bread Omelette,pyaz,15.0,g
+Bread Omelette,oil,4.0,ml
+Bread Omelette,hari mirch,1.0,g
+Masala Chai,chai patti,3.0,g
+Masala Chai,doodh,80.0,ml
+Masala Chai,chini,8.0,g
+Masala Chai,adrak,1.0,g
+Dal Tadka,toor dal,35.0,g
+Dal Tadka,tamatar,15.0,g
+Dal Tadka,pyaz,10.0,g
+Dal Tadka,ghee,3.0,ml
+Dal Tadka,jeera,0.8,g
+Dal Tadka,lehsun,2.0,g
+Dal Tadka,haldi,0.5,g
+Dal Tadka,lal mirch powder,0.8,g
+Dal Tadka,salt,1.5,g
+Dal Tadka,dhaniya,1.5,g
+Moong Dal Fry,moong dal,35.0,g
+Moong Dal Fry,tamatar,12.0,g
+Moong Dal Fry,ghee,3.0,ml
+Moong Dal Fry,jeera,0.8,g
+Moong Dal Fry,haldi,0.5,g
+Moong Dal Fry,salt,1.5,g
+Jeera Rice,basmati chawal,75.0,g
+Jeera Rice,jeera,1.0,g
+Jeera Rice,ghee,3.0,ml
+Jeera Rice,salt,1.0,g
+Steamed Rice,sona masuri rice,80.0,g
+Chapati,atta,60.0,g
+Chapati,oil,2.0,ml
+Paneer Butter Masala,paneer,60.0,g
+Paneer Butter Masala,tamatar,50.0,g
+Paneer Butter Masala,pyaz,25.0,g
+Paneer Butter Masala,butter,8.0,g
+Paneer Butter Masala,fresh cream,10.0,ml
+Paneer Butter Masala,kasuri methi,0.5,g
+Paneer Butter Masala,garam masala,1.0,g
+Paneer Butter Masala,adrak,2.0,g
+Paneer Butter Masala,lehsun,2.0,g
+Paneer Butter Masala,lal mirch powder,1.0,g
+Mix Veg Sabzi,gajar,25.0,g
+Mix Veg Sabzi,beans,25.0,g
+Mix Veg Sabzi,phool gobhi,30.0,g
+Mix Veg Sabzi,green peas,15.0,g
+Mix Veg Sabzi,shimla mirch,15.0,g
+Mix Veg Sabzi,pyaz,15.0,g
+Mix Veg Sabzi,tamatar,20.0,g
+Mix Veg Sabzi,oil,6.0,ml
+Mix Veg Sabzi,dhania powder,1.0,g
+Mix Veg Sabzi,haldi,0.5,g
+Aloo Gobi,aloo,50.0,g
+Aloo Gobi,phool gobhi,50.0,g
+Aloo Gobi,pyaz,15.0,g
+Aloo Gobi,oil,6.0,ml
+Aloo Gobi,haldi,0.5,g
+Aloo Gobi,jeera,0.5,g
+Rajma Masala,rajma,40.0,g
+Rajma Masala,pyaz,25.0,g
+Rajma Masala,tamatar,30.0,g
+Rajma Masala,oil,6.0,ml
+Rajma Masala,adrak,2.0,g
+Rajma Masala,lehsun,2.0,g
+Rajma Masala,garam masala,1.0,g
+Rajma Masala,hing,0.1,g
+Chole,kabuli chana,40.0,g
+Chole,pyaz,25.0,g
+Chole,tamatar,30.0,g
+Chole,oil,6.0,ml
+Chole,chole masala,2.0,g
+Chole,adrak,2.0,g
+Chicken Curry,chicken,120.0,g
+Chicken Curry,pyaz,40.0,g
+Chicken Curry,tamatar,30.0,g
+Chicken Curry,dahi,20.0,g
+Chicken Curry,oil,8.0,ml
+Chicken Curry,adrak,3.0,g
+Chicken Curry,lehsun,3.0,g
+Chicken Curry,garam masala,1.5,g
+Chicken Curry,lal mirch powder,1.5,g
+Egg Curry,anda,2.0,pcs
+Egg Curry,pyaz,30.0,g
+Egg Curry,tamatar,30.0,g
+Egg Curry,oil,6.0,ml
+Egg Curry,garam masala,1.0,g
+Veg Pulao,basmati chawal,70.0,g
+Veg Pulao,gajar,15.0,g
+Veg Pulao,beans,15.0,g
+Veg Pulao,green peas,15.0,g
+Veg Pulao,ghee,4.0,ml
+Veg Pulao,jeera,0.5,g
+Curd,dahi,80.0,g
+Green Salad,kheera,40.0,g
+Green Salad,gajar,20.0,g
+Green Salad,pyaz,15.0,g
+Green Salad,nimbu,3.0,g
+Vada Pav Style Aloo Bonda,aloo,70.0,g
+Vada Pav Style Aloo Bonda,besan,20.0,g
+Vada Pav Style Aloo Bonda,oil,15.0,ml
+Vada Pav Style Aloo Bonda,hari mirch,2.0,g
+Sooji Halwa,rava,30.0,g
+Sooji Halwa,ghee,10.0,ml
+Sooji Halwa,chini,25.0,g
+Sooji Halwa,doodh,50.0,ml

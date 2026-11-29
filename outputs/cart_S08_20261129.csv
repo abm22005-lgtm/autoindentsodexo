@@ -1,0 +1,40 @@
+sku_id,sku_name,packs_to_order,price_inr,line_value_inr
+HP-BEV-001,CTC Tea 1 kg,7,420,2940
+HP-DAI-002,Curd (Dahi) 5 kg Bucket,14,320,4480
+HP-DAI-003,Toned Milk 1 L,77,56,4312
+HP-FRZ-001,Green Peas Frozen 1 kg,7,120,840
+HP-OIL-002,Pure Ghee 1 L,15,620,9300
+HP-OIL-001,Refined Sunflower Oil 15 L Tin,3,2250,6750
+HP-RTC-001,Idli Batter 1 kg,21,80,1680
+HP-SPC-006,Coriander Powder 500 g,3,110,330
+HP-SPC-004,Cumin Seeds (Jeera) 500 g,5,190,950
+HP-SPC-003,Garam Masala 500 g,2,260,520
+HP-SPC-007,Kasuri Methi 100 g,2,60,120
+HP-SPC-002,Red Chilli Powder 500 g,3,160,480
+HP-SPC-001,Turmeric Powder 500 g,3,120,360
+HP-DRY-002,Basmati Rice (Daily) 5 kg,23,450,10350
+HP-DRY-001,Chakki Atta (Whole Wheat) 10 kg,16,420,6720
+HP-DRY-010,Iodised Salt 1 kg,3,22,66
+HP-DRY-006,Kabuli Chana 1 kg,15,130,1950
+HP-DRY-012,Moong Dal 1 kg,12,140,1680
+HP-DRY-007,Poha (Thick) 1 kg,28,60,1680
+HP-DRY-005,Rajma (Red Kidney Beans) 1 kg,31,140,4340
+HP-DRY-011,Roasted Peanuts 1 kg,4,160,640
+HP-DRY-003,Sona Masoori Rice 25 kg,3,1350,4050
+HP-DRY-008,Sooji (Rava) 1 kg,22,48,1056
+HP-DRY-009,Sugar 5 kg,5,230,1150
+HP-DRY-004,Toor Dal 1 kg,47,150,7050
+HP-VEG-009,Capsicum Green 1 kg,6,60,360
+HP-VEG-010,Carrot (Ooty) 1 kg,27,48,1296
+HP-VEG-013,Cauliflower 1 kg,33,40,1320
+HP-VEG-005,Coriander Leaves 250 g,5,22,110
+HP-VEG-012,Cucumber 1 kg,34,36,1224
+HP-VEG-006,Curry Leaves 100 g,1,12,12
+HP-VEG-011,French Beans 1 kg,11,70,770
+HP-VEG-008,Garlic (Peeled) 500 g,3,95,285
+HP-VEG-007,Ginger 500 g,4,55,220
+HP-VEG-004,Green Chilli 500 g,2,40,80
+HP-VEG-014,Lemon 250 g,12,28,336
+HP-VEG-001,Onion (Nashik Red) 1 kg,47,34,1598
+HP-VEG-002,Potato (Jyoti) 1 kg,41,30,1230
+HP-VEG-003,Tomato (Hybrid) 1 kg,30,32,960

@@ -1,0 +1,68 @@
+dow,day,meal,dish,share
+0,Mon,Breakfast,Kanda Poha,1.0
+0,Mon,Breakfast,Masala Chai,1.0
+0,Mon,Lunch,Dal Tadka,1.0
+0,Mon,Lunch,Jeera Rice,1.0
+0,Mon,Lunch,Chapati,1.0
+0,Mon,Lunch,Mix Veg Sabzi,1.0
+0,Mon,Lunch,Curd,1.0
+0,Mon,Lunch,Green Salad,1.0
+0,Mon,Snacks,Vada Pav Style Aloo Bonda,1.0
+0,Mon,Snacks,Masala Chai,1.0
+1,Tue,Breakfast,Idli Sambar,1.0
+1,Tue,Breakfast,Masala Chai,1.0
+1,Tue,Lunch,Rajma Masala,1.0
+1,Tue,Lunch,Steamed Rice,1.0
+1,Tue,Lunch,Chapati,1.0
+1,Tue,Lunch,Aloo Gobi,1.0
+1,Tue,Lunch,Curd,1.0
+1,Tue,Lunch,Green Salad,1.0
+1,Tue,Snacks,Sooji Halwa,1.0
+1,Tue,Snacks,Masala Chai,1.0
+2,Wed,Breakfast,Aloo Paratha,1.0
+2,Wed,Breakfast,Masala Chai,1.0
+2,Wed,Lunch,Moong Dal Fry,1.0
+2,Wed,Lunch,Veg Pulao,1.0
+2,Wed,Lunch,Chapati,1.0
+2,Wed,Lunch,Chicken Curry,0.4
+2,Wed,Lunch,Paneer Butter Masala,0.6
+2,Wed,Lunch,Green Salad,1.0
+2,Wed,Snacks,Vada Pav Style Aloo Bonda,1.0
+2,Wed,Snacks,Masala Chai,1.0
+3,Thu,Breakfast,Upma,1.0
+3,Thu,Breakfast,Masala Chai,1.0
+3,Thu,Lunch,Chole,1.0
+3,Thu,Lunch,Steamed Rice,1.0
+3,Thu,Lunch,Chapati,1.0
+3,Thu,Lunch,Mix Veg Sabzi,1.0
+3,Thu,Lunch,Curd,1.0
+3,Thu,Lunch,Green Salad,1.0
+3,Thu,Snacks,Sooji Halwa,1.0
+3,Thu,Snacks,Masala Chai,1.0
+4,Fri,Breakfast,Bread Omelette,0.4
+4,Fri,Breakfast,Kanda Poha,0.6
+4,Fri,Breakfast,Masala Chai,1.0
+4,Fri,Lunch,Dal Tadka,1.0
+4,Fri,Lunch,Jeera Rice,1.0
+4,Fri,Lunch,Chapati,1.0
+4,Fri,Lunch,Egg Curry,0.35
+4,Fri,Lunch,Paneer Butter Masala,0.65
+4,Fri,Lunch,Green Salad,1.0
+4,Fri,Snacks,Vada Pav Style Aloo Bonda,1.0
+4,Fri,Snacks,Masala Chai,1.0
+5,Sat,Breakfast,Idli Sambar,1.0
+5,Sat,Breakfast,Masala Chai,1.0
+5,Sat,Lunch,Rajma Masala,1.0
+5,Sat,Lunch,Steamed Rice,1.0
+5,Sat,Lunch,Chapati,1.0
+5,Sat,Lunch,Aloo Gobi,1.0
+5,Sat,Lunch,Curd,1.0
+5,Sat,Snacks,Masala Chai,1.0
+6,Sun,Breakfast,Kanda Poha,1.0
+6,Sun,Breakfast,Masala Chai,1.0
+6,Sun,Lunch,Dal Tadka,1.0
+6,Sun,Lunch,Veg Pulao,1.0
+6,Sun,Lunch,Chapati,1.0
+6,Sun,Lunch,Mix Veg Sabzi,1.0
+6,Sun,Lunch,Curd,1.0
+6,Sun,Snacks,Masala Chai,1.0

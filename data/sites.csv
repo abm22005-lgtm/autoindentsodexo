@@ -1,0 +1,11 @@
+site_id,site_name,city,segment,base_pax,operating_days,min_order_value_inr
+S01,Tech Park A - Hinjewadi,Pune,Corporate,850,Mon-Sat,1500
+S02,IT Campus B - Magarpatta,Pune,Corporate,620,Mon-Sat,1500
+S03,Mfg Plant C - Chakan,Pune,Manufacturing,1400,Mon-Sun,1500
+S04,Bank Ops D - BKC,Mumbai,Corporate,480,Mon-Sat,1500
+S05,Pharma Plant E - Taloja,Navi Mumbai,Manufacturing,950,Mon-Sun,1500
+S06,GCC Office F - Powai,Mumbai,Corporate,700,Mon-Sat,1500
+S07,Engineering College G,Nashik,Education,1100,Mon-Sat,1500
+S08,Hospital H - Andheri,Mumbai,Healthcare,380,Mon-Sun,1500
+S09,Auto Plant I - Ranjangaon,Pune,Manufacturing,1250,Mon-Sun,1500
+S10,Tech Park J - Thane,Thane,Corporate,560,Mon-Sat,1500

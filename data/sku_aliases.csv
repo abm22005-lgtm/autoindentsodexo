@@ -1,0 +1,35 @@
+alias,sku_id,source
+pyaz,HP-VEG-001,seed
+kanda,HP-VEG-001,seed
+aloo,HP-VEG-002,seed
+batata,HP-VEG-002,seed
+tamatar,HP-VEG-003,seed
+hari mirch,HP-VEG-004,seed
+dhaniya,HP-VEG-005,seed
+kothimbir,HP-VEG-005,seed
+kadi patta,HP-VEG-006,seed
+adrak,HP-VEG-007,seed
+lehsun,HP-VEG-008,seed
+shimla mirch,HP-VEG-009,seed
+gajar,HP-VEG-010,seed
+phool gobhi,HP-VEG-013,seed
+nimbu,HP-VEG-014,seed
+kheera,HP-VEG-012,seed
+atta,HP-DRY-001,seed
+basmati chawal,HP-DRY-002,seed
+tur dal,HP-DRY-004,seed
+toor dal,HP-DRY-004,seed
+poha mota,HP-DRY-007,seed
+rava,HP-DRY-008,seed
+chini,HP-DRY-009,seed
+mungfali,HP-DRY-011,seed
+haldi,HP-SPC-001,seed
+lal mirch powder,HP-SPC-002,seed
+jeera,HP-SPC-004,seed
+rai,HP-SPC-005,seed
+dhania powder,HP-SPC-006,seed
+dahi,HP-DAI-002,seed
+doodh,HP-DAI-003,seed
+chai patti,HP-BEV-001,seed
+anda,HP-MEA-002,seed
+oil,HP-OIL-001,seed
