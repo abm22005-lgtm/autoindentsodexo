@@ -332,6 +332,101 @@
     return { show(id) { sel.value = id; setParams({ cart: id }); load(); } };
   })();
 
+  // ------------------------------------------------------------ trial basket + bucket toggle
+  (function trialBasket() {
+    const T = D.trial;
+    if (!T) return;
+    const people = $("#tb-people"), body = $("#tb-rows"), reset = $("#tb-reset");
+    const items = [...T.items];
+    let packs = {}, draft = {};
+    const checked = dateLong.format(toDate(T.checked));
+    $("#tb-loc").textContent = T.location;
+    $("#tb-note").textContent = `For the menu of ${dateShort.format(toDate(T.day))}`;
+    $("#tb-fine").textContent = `Products and prices from ${T.platform}, ${T.location}, checked ${checked}. Prices change through the day. Nothing here places an order: you review and pay in the ${T.platform} app.`;
+
+    const compute = () => {
+      const n = Math.max(5, Math.min(300, Math.round(Number(people.value) || 20)));
+      draft = Object.fromEntries(items.map((i) => [i.id, i.pp > 0 ? Math.max(1, Math.ceil(Math.round((i.pp * n / i.size) * 1e6) / 1e6)) : 0]));
+      packs = { ...draft };
+      render();
+    };
+    const totals = () => {
+      let n = 0, total = 0, bulk = 0;
+      items.forEach((i) => { const p = packs[i.id] || 0; if (!p) return; n++; total += p * i.price; bulk += p * i.size * i.bulk / 1000; });
+      const prem = bulk ? total / bulk - 1 : 0;
+      $("#tb-n").textContent = nf0.format(n);
+      $("#tb-total").textContent = inrFull.format(total);
+      $("#tb-total2").textContent = inrFull.format(total);
+      $("#tb-prem").textContent = `+${Math.round(prem * 100)}%`;
+      reset.hidden = !items.some((i) => (packs[i.id] || 0) !== draft[i.id]);
+      return { n, total };
+    };
+    const render = () => {
+      const sorted = [...items].sort((a, b) => (packs[b.id] || 0) - (packs[a.id] || 0) || a.name.localeCompare(b.name));
+      body.innerHTML = sorted.map((i) => {
+        const p = packs[i.id] || 0;
+        const prem = i.bulk ? Math.round((i.qc / i.bulk - 1) * 100) : 0;
+        return `<tr data-id="${esc(i.id)}">
+          <td>${esc(i.name)}<span class="cat">Used in ${esc(i.dishes)}<span class="prem" title="Price per kg or litre against the bulk catalogue">+${prem}% vs bulk</span></span></td>
+          <td class="num">${esc(i.pack)}</td>
+          <td><span class="stepper${p !== draft[i.id] ? " edited" : ""}"><button type="button" data-d="-1" aria-label="One pack fewer of ${esc(i.name)}">−</button><input type="number" min="0" max="99" inputmode="numeric" value="${p}" aria-label="Packs of ${esc(i.name)}" name="tb-${esc(i.id)}" autocomplete="off"><button type="button" data-d="1" aria-label="One pack more of ${esc(i.name)}">+</button></span></td>
+          <td class="r num">${inrFull.format(i.price)}</td>
+          <td class="r num" data-total>${inrFull.format(p * i.price)}</td>
+          <td><a class="buy-link" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(i.name)} on ${esc(T.platform)} (opens in a new tab)">Open<svg aria-hidden="true"><use href="#i-ext"/></svg></a></td></tr>`;
+      }).join("");
+      totals();
+    };
+    const setPacks = (tr, v) => {
+      const id = tr.dataset.id, i = items.find((x) => x.id === id);
+      const p = Math.max(0, Math.min(99, Math.round(Number(v) || 0)));
+      packs[id] = p;
+      $("input", tr).value = p;
+      $("[data-total]", tr).textContent = inrFull.format(p * i.price);
+      $(".stepper", tr).classList.toggle("edited", p !== draft[id]);
+      totals();
+    };
+    body.addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) { const tr = b.closest("tr"); setPacks(tr, (packs[tr.dataset.id] || 0) + Number(b.dataset.d)); } });
+    body.addEventListener("change", (e) => { if (e.target.matches("input")) setPacks(e.target.closest("tr"), e.target.value); });
+    $$("[data-tbd]").forEach((b) => b.addEventListener("click", () => { people.value = Math.max(5, Math.min(300, (Number(people.value) || 20) + Number(b.dataset.tbd))); compute(); setParams({ people: people.value }); }));
+    people.addEventListener("change", () => { compute(); setParams({ people: people.value }); });
+    reset.addEventListener("click", () => { packs = { ...draft }; render(); });
+
+    const lines = () => items.filter((i) => packs[i.id]);
+    $("#tb-copy").addEventListener("click", async (e) => {
+      const t = totals();
+      const text = [`*Trial basket – ${people.value} people, ${dateShort.format(toDate(T.day))}*`, "",
+        ...lines().map((i) => `• ${packs[i.id]} × ${i.name}  (${inrFull.format(packs[i.id] * i.price)})`), "",
+        `*Total: ${inrFull.format(t.total)}* | ${t.n} items`].join("\n");
+      const btn = e.currentTarget;
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch { btn.textContent = "Copy Blocked by Browser"; }
+      setTimeout(() => (btn.textContent = "Copy Checklist"), 2000);
+    });
+    $("#tb-csv").addEventListener("click", () => {
+      const cell = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+      const rows = [["Product", "Pack", "Packs", "Price (INR)", "Total (INR)", "Link"],
+        ...lines().map((i) => [i.name, i.pack, packs[i.id], i.price, packs[i.id] * i.price, i.url])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `trial_basket_${people.value}p_${T.day}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    // bucket toggle
+    const show = (which) => {
+      $$("[data-bucket]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bucket === which)));
+      $("#bucket-bulk").hidden = which !== "bulk";
+      $("#bucket-trial").hidden = which !== "trial";
+      $$("#bucket-bulk, #bucket-trial").forEach((el) => el.classList.add("in"));
+      setParams({ bucket: which === "trial" ? "trial" : null });
+    };
+    $$("[data-bucket]").forEach((b) => b.addEventListener("click", () => show(b.dataset.bucket)));
+    const pq = Number(params.get("people"));
+    if (pq >= 5 && pq <= 300) people.value = pq;
+    compute();
+    show(params.get("bucket") === "trial" ? "trial" : "bulk");
+  })();
+
   // ------------------------------------------------------------ POS day replay
   (function replay() {
     const P = D.pos;
@@ -447,6 +542,7 @@
     const APP = { headcount: "Headcount", orders: "Kitchen order", cart: "Cart & checkout", pos: "POS live feed",
                   matching: "Name matching", data: "Data sheets", impact: "Time saved", overview: "Overview", kitchens: "All kitchens" };
     const valueFor = (btn) => {
+      if (btn.dataset.from) return $(btn.dataset.from).textContent.trim();
       if (btn.classList.contains("count")) return btn.textContent.trim();
       const box = btn.closest(".stat, .step, .rs, .cart-sum, .impact-out, .hint-line, .clock-box");
       const v = box && $(".stat-value, .val, strong.num, .num", box);

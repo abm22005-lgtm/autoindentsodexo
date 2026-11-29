@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from src import store
+from src import store, trial_ui
 from src.exporters import whatsapp_text
 from src.sheets import data_version
 from src.ui import PAGES, day, engine, get_data, inr, metric, site_picker
@@ -10,6 +10,14 @@ data, matcher, res, adjs, unparsed = engine()
 delivery = res.window[0]
 
 st.title("Cart & checkout", icon=":material/shopping_cart:")
+bucket = st.segmented_control(
+    "Bucket", [":material/local_shipping: Bulk order", ":material/shopping_basket: Trial basket"],
+    default=":material/local_shipping: Bulk order", key="cart_bucket", persist_state="session",
+    help="Bulk order: the kitchen's full order at supplier pack sizes. "
+         "Trial basket: 12 items in household packs, linked to real quick-commerce products.")
+if bucket and "Trial" in bucket:
+    trial_ui.render(data, matcher, res)
+    st.stop()
 st.caption("The cart is filled from the kitchen's order. Change any quantity, then send it on one of three ways. "
            "When the delivery arrives, mark it received so the store room is up to date for the POS.")
 

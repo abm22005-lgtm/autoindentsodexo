@@ -66,6 +66,13 @@ SHEETS: dict[str, Sheet] = {
         "Kitchen names, cities and the supplier's minimum order value.",
         {"site_id": "str", "site_name": "str", "city": "str", "segment": "str", "base_pax": "int",
          "operating_days": "str", "min_order_value_inr": "float"}, keys=("site_id",)),
+    "qcom": Sheet(
+        "qcom_basket.csv", "Trial basket products",
+        "The quick-commerce product picked for each item in the trial basket: its pack size, price and "
+        "link. Prices are what the product page showed on checked_on for that location; update them here.",
+        {"sku_id": "str", "platform": "str", "product_id": "str", "product_name": "str", "pack_size": "float",
+         "pack_unit": "str", "price_inr": "float", "url": "str", "location": "str", "checked_on": "date"},
+        keys=("sku_id",), non_negative=("pack_size", "price_inr"), choices={"pack_unit": ("g", "ml", "pcs")}),
     "aliases": Sheet(
         "sku_aliases.csv", "Name dictionary",
         "Chef words that map straight to a product (pyaz -> Onion). Approvals on the Name matching page land here.",
@@ -76,8 +83,9 @@ SHEETS: dict[str, Sheet] = {
 def load(key: str) -> pd.DataFrame:
     sh = SHEETS[key]
     df = pd.read_csv(DATA_DIR / sh.file)
-    if "date" in df:
-        df["date"] = pd.to_datetime(df["date"])
+    for col, kind in sh.columns.items():
+        if kind == "date" and col in df:
+            df[col] = pd.to_datetime(df[col])
     return df
 
 
@@ -127,8 +135,9 @@ def save(key: str, df: pd.DataFrame) -> str:
     if path.exists():
         backup.write_bytes(path.read_bytes())
     out = df[list(sh.columns)].copy()
-    if "date" in out:
-        out["date"] = pd.to_datetime(out["date"]).dt.strftime("%Y-%m-%d")
+    for col, kind in sh.columns.items():
+        if kind == "date":
+            out[col] = pd.to_datetime(out[col]).dt.strftime("%Y-%m-%d")
     tmp = path.with_suffix(".tmp")
     out.to_csv(tmp, index=False)
     os.replace(tmp, path)

@@ -78,6 +78,17 @@ forecast headcount -> draft the order -> fill the cart -> receive the delivery
 
 Every number in the app has a **Show the math** panel: what it means, the formula, which sheets it comes from, and a link to the page where you change it. The showcase site uses the same explanations (`src/explain.py`).
 
+### Two buckets: bulk order and trial basket
+
+The Cart page (and the site's cart section) has a toggle:
+
+- **Bulk order**: the kitchen's full order at B2B supplier pack sizes (5 kg buckets, 15 L tins, 25 kg sacks).
+- **Trial basket**: 12 everyday items (onion, potato, tomato, green chilli, coriander, ginger, toned milk, curd, toor dal, poha, atta, tea) in household packs, each linked to the exact product page on Blinkit for Hinjewadi Phase 1, Pune. Quantities come from the same menu and recipes: `ceil(people × per-person need × (1 + buffer) ÷ pack size)`. 20 people on the Monday menu comes to about ₹1,300.
+
+The trial basket exists because quick-commerce needs no business account: it is the way to run the loop for real before a B2B supplier account (which needs a HoReCa licence) is in place. The page also shows what that convenience costs, item by item: quick-commerce is about 40% more per kg than the bulk catalogue for this basket.
+
+Product picks and prices live in `data/qcom_basket.csv` (editable on the Data sheets page, with the date each price was checked; prices older than 14 days are flagged). Nothing places the order automatically: each line opens the product, you add it, review the cart and pay in the app.
+
 **Real integrations.** Hyperpure, Blinkit, Zepto and Instamart don't publish a cart API, and Petpooja's API is for approved partners. Both have connector slots ready (`SupplierConnector` in `src/store.py`, `PetpoojaConnector` in `src/pos.py`): add the credentials to `.env` and implement one method each.
 
 **Demo links:** `/store?fill=S01` opens the demo store with S01's cart filled; `/pos?at=13:15` opens the POS feed at 13:15.
@@ -103,7 +114,7 @@ pip install -r requirements.txt
 python scripts/generate_data.py      # (re)create synthetic data – already included
 python -m streamlit run app.py       # web app
 python run.py                        # CLI: writes outputs/ for all 10 sites
-python -m pytest -q                  # 22 tests
+python -m pytest -q                  # 28 tests
 ```
 
 **Optional AI fallback:** copy `.env.example` to `.env` and set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`. Without a key, everything still works using rules and fuzzy matching only.
@@ -128,6 +139,8 @@ Open http://localhost:8000. The folder has no build step and no external request
 ├── src/
 │   ├── pos.py                Petpooja-format POS simulator, consumption, close-the-day
 │   ├── store.py              cart, supplier search links, bulk CSV, demo store orders, receiving
+│   ├── trial.py              trial basket: household packs for N people, quick-commerce links and premium
+│   ├── trial_ui.py           the Trial basket half of the Cart page
 │   ├── sheets.py             sheet definitions, validation, save with backup, reset
 │   ├── explain.py            "show the math" text for every number (app + site)
 │   ├── ui.py                 shared Streamlit helpers and the cached engine run

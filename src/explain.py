@@ -109,8 +109,27 @@ EXPLAIN: dict[str, dict] = {
         sources=["recipes", "aliases"], page="pos"),
 }
 
+EXPLAIN.update({
+    "trial_packs": dict(
+        title="Trial basket packs",
+        what="Household packs for a small group, worked out from the same menu and recipes as the bulk order.",
+        formula="ceil(people × Σ meals (take rate × dish share × grams per plate) × (1 + buffer) ÷ pack size)",
+        sources=["menu", "recipes", "take_rates", "qcom"], page="cart"),
+    "trial_total": dict(
+        title="Trial basket total",
+        what="What the basket costs at the quick-commerce prices last checked for that location.",
+        formula="Σ packs × quick-commerce price",
+        sources=["qcom"], page="data"),
+    "premium": dict(
+        title="Quick-commerce premium",
+        what="How much more each kg or litre costs on quick-commerce than in the bulk B2B catalogue. "
+             "It is the price of skipping a supplier account.",
+        formula="(quick-commerce ₹/kg ÷ bulk catalogue ₹/kg) − 1, weighted by basket spend",
+        sources=["qcom", "catalog"], page="cart"),
+})
+
 SHEET_TITLES = {
     "sites": "Kitchens", "headcount": "Headcount history", "menu": "Menu cycle", "recipes": "Recipes",
     "catalog": "Supplier catalogue", "take_rates": "Meal take rates", "stock": "Stock on hand",
-    "aliases": "Name dictionary",
+    "aliases": "Name dictionary", "qcom": "Trial basket products",
 }

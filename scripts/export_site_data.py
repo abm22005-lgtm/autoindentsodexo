@@ -12,7 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src import pos, store  # noqa: E402
+from src import pos, store, trial  # noqa: E402
 from src.chef_instructions import parse_instructions  # noqa: E402
 from src.explain import EXPLAIN, SHEET_TITLES  # noqa: E402
 from src.sheets import SHEETS  # noqa: E402
@@ -110,6 +110,19 @@ pos_day = {
               for x in by_sku.itertuples()],
 }
 
+# ---- trial basket: per-person need for the delivery day, so the site can scale it by people
+basket = trial.load_basket()
+tb = trial.trial_basket(data, matcher, res.window[0], 1, basket)
+pp = trial.per_person_need(data, matcher, res.window[0], basket["sku_id"]).set_index("sku_id")
+trial_out = {
+    "platform": basket["platform"].iloc[0], "location": basket["location"].iloc[0],
+    "checked": basket["checked_on"].max().strftime("%Y-%m-%d"), "day": res.window[0].strftime("%Y-%m-%d"),
+    "items": [{"id": x.sku_id, "name": x.product_name, "pack": x.pack, "size": r(x.pack_size, 0), "unit": x.pack_unit,
+               "price": r(x.price_inr, 0), "url": x.url, "pp": r(pp.loc[x.sku_id, "gross_pp"], 3) if x.sku_id in pp.index else 0,
+               "dishes": x.dishes, "qc": r(x.qc_per_kg, 1), "bulk": r(x.bulk_per_kg, 1)}
+              for x in tb.itertuples()],
+}
+
 # ---- the sheets behind it all
 sheets_meta = []
 for key, sh in SHEETS.items():
@@ -136,6 +149,7 @@ out = {
     "matching": {"counts": {k: int(v) for k, v in m["method"].value_counts().items()}, "examples": examples},
     "whatsapp": whatsapp_text(res, "S01"),
     "pos": pos_day,
+    "trial": trial_out,
     "sheets": sheets_meta,
     "explain": EXPLAIN,
     "sheetTitles": SHEET_TITLES,
